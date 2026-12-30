@@ -2421,7 +2421,7 @@ cam.position.copy(pl.pos).addScaledVector(AS.dir,AS.dl-70);cam.position.y+=24;ca
 cam.position.x+=(R()-.5)*Math.min(shake*SHK,1)*1.2;cam.position.y+=(R()-.5)*Math.min(shake*SHK,1)*1.2;sky.position.copy(cam.position);shipG.visible=true;card='ENEMY MOTHERSHIP '+AS.i+' OF '+Math.max(AS.i,AS.n);cardT=.12}
 function updLock(dt){var off=DOCK||gCap||paused||hangar||dead||cine||J||EN||AS.on||!pl.fwd;
 updNear(off);if(off){tbox.style.display=tlead.style.display=tarr.style.display='none';return}
-if(TG&&(!tAlive(TG)||tPos(TG).distanceTo(pl.pos)>(typeof TRK!=='undefined'&&TRK.live&&TRK.live()?(space?90000:9000):(space?18000:4200)*(f22On()?1.7:1))))setTarget(null);
+if(TG&&(!tAlive(TG)||tPos(TG).distanceTo(pl.pos)>(typeof TRK!=='undefined'&&TRK.live&&TRK.live()?(space?90000:TG.k==='ship'?14000:9000):(space?18000:TG.k==='ship'?12000:4200)*(f22On()?1.7:1))))setTarget(null);
 if(TG){var aa=Math.acos(Math.max(-1,Math.min(1,tPos(TG).clone().sub(pl.pos).normalize().dot(pl.fwd))));if(aa>(TG.manual?2.4:.95)&&!(typeof TRK!=='undefined'&&TRK.live&&TRK.live()))setTarget(null)}
 if(!TG){var l=tList(.5);if(l.length)setTarget(l[0])}
 if(!TG){tbox.style.display=tlead.style.display=tarr.style.display='none';return}
@@ -2919,7 +2919,7 @@ x.strokeStyle='#ffd24a';x.lineWidth=3;x.beginPath();x.moveTo(w/2-26,mid);x.lineT
 x.fillStyle='#7dffd0';x.font='bold 15px monospace';x.fillText('SPD',8,48);x.fillText('ALT',w-44,48);x.font='bold 17px monospace';x.fillText(String(Math.round(pl.sp)),8,68);x.textAlign='right';x.fillText(space?'---':String(Math.max(0,Math.round(pl.pos.y))),w-8,68);x.textAlign='left';
 if(btn.boost){x.fillStyle='#ff9030';x.fillText('BST '+BL.lv,8,h-14)}b.t.needsUpdate=true;
 x=c.x;w=c.c.width;h=c.c.height;var hp=Math.max(0,Math.round(pl.hp)),warn=hp<35;
-if(TG&&tAlive(TG)){ckFrame(x,w,h,'TARGET','#ff7a5a');var nm=TG.k==='cap'?'WARSHIP':TG.k==='en'?String(TG.o.type).toUpperCase():String(TG.k).toUpperCase(),d=tPos(TG).distanceTo(pl.pos);x.font='bold 26px monospace';x.fillText(nm,14,66);x.font='22px monospace';x.fillText((d>1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'),14,96);
+if(TG&&tAlive(TG)){ckFrame(x,w,h,'TARGET','#ff7a5a');var nm=TG.k==='ship'?TG.o.kind.toUpperCase():TG.k==='cap'?'WARSHIP':TG.k==='en'?String(TG.o.type).toUpperCase():String(TG.k).toUpperCase(),d=tPos(TG).distanceTo(pl.pos);x.font='bold 26px monospace';x.fillText(nm,14,66);x.font='22px monospace';x.fillText((d>1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'),14,96);
 x.lineWidth=3;x.strokeRect(w-86,42,64,64);x.fillText(lockP>=1?'LOCKED':'TRACKING',14,126)}else{ckFrame(x,w,h,'SHIP',warn?'#ff5040':'#ffd24a');x.font='18px monospace';x.fillText(SH().n.toUpperCase().slice(0,18),14,56);x.fillText('WINGMEN '+W.wm,14,82)}
 x.fillStyle=warn?'#ff4030':'#40ff90';x.font='bold 18px monospace';x.fillText('HULL '+hp+'%',14,h-36);x.strokeStyle=x.fillStyle;x.lineWidth=2;x.strokeRect(14,h-28,w-28,16);x.fillRect(16,h-26,(w-32)*Math.min(1,hp/100),12);c.t.needsUpdate=true}
 function ckWanted(){return cock&&!dead&&!hangar&&!cine&&!CMDS&&!DOCK&&!AS.on&&!gCap}
@@ -8355,7 +8355,7 @@ var geo=new T.PlaneGeometry(9000,9000);geo.rotateX(-Math.PI/2);var m=new T.Mesh(
 var CV_FORM=[['cruiser',520,-420,true],['destroyer',1100,900,false],['destroyer',-1150,750,false],['destroyer',-240,1900,false]];
 function cvMake(id,name,lat,lon){cvDrop();var p=merc(lat,lon);CV={id:id,name:name,mx:p.x,my:p.y,hx:p.x,hy:p.y,hd:R()*6.28,ships:[],jets:[],t:0,launch:6,recover:25,said:false,warn:0};
 var g=new T.Group();root.add(g);CV.g=g;CV.sea=cvSeaPatch();g.add(CV.sea);
-var add=function(kind,r,f,cruiser){var m=kind==='carrier'?cvCarrierModel():cvEscortModel(cruiser),o={kind:kind,r:r,f:f,g:m,hp:kind==='carrier'?900:240,len:kind==='carrier'?166:cruiser?88:80,half:kind==='carrier'?42:11,high:kind==='carrier'?cvDeckY:22,sink:0,sam:2+R()*5,smoke:0};o.max=o.hp;m.add(cvWake(kind==='carrier'?1100:700,kind==='carrier'?150:80,o.len));if(cvSunk[id]&&kind==='carrier'){o.hp=0;o.sink=999;m.visible=false}g.add(m);CV.ships.push(o);return o};
+var add=function(kind,r,f,cruiser){var m=kind==='carrier'?cvCarrierModel():cvEscortModel(cruiser),o={kind:kind,r:r,f:f,g:m,hp:kind==='carrier'?1500:cruiser?480:380,len:kind==='carrier'?166:cruiser?88:80,half:kind==='carrier'?42:11,high:kind==='carrier'?cvDeckY:22,sink:0,sam:2+R()*5,smoke:0};o.max=o.hp;m.add(cvWake(kind==='carrier'?1100:700,kind==='carrier'?150:80,o.len));if(cvSunk[id]&&kind==='carrier'){o.hp=0;o.sink=999;m.visible=false}g.add(m);CV.ships.push(o);return o};
 CV.cv=add('carrier',0,0);CV_FORM.forEach(function(q){add(q[0],q[1],q[2],q[3])});
 /* the air wing: most on deck, some already up */
 var spots=[[-31,26,.5],[-31,44,.5],[-31,62,.5],[-27,79,.6],[-31,-58,-.45],[-31,-76,-.45],[-31,-94,-.45],[-29,-112,-.45],[-26,-130,-.45],[31,-126,.5]];CV.spots=spots;
@@ -10097,15 +10097,16 @@ HOS.dmg+=Math.min(d,200);
 if(d>=9999||o.hp<=0||tt<HOS.grudge){turn();return}
 if(HOS.lvl===0){HOS.lvl=1;HOS.warned=tt;say('\ud83d\udcfb Check fire! Cease now or we will defend ourselves');sfx('lock');wingLine(['Boss, those are ours. Cease fire.','Whoa! Check your fire, that is our fleet.'])}
 else if(HOS.dmg>=60&&tt-HOS.warned>1.5)turn()};
-function turn(){HOS.lvl=2;window.swNavyHostile=true;HOS.sam=2.5;HOS.jet=1;HOS.far=0;if(CVR.on)cvEnd('quiet');say('\u26a0 The fleet is opening fire on you!');sfx('lock');wingLine(['You did that. I am not firing on our own people.','They are shooting back! Get us out of here!','Break away, boss! Break away!'])}
+function turn(){HOS.lvl=2;HOS.lowTold=0;HOS.patrol=0;HOS.pair=0;window.swNavyHostile=true;HOS.sam=2.5;HOS.jet=1;HOS.far=0;if(CVR.on)cvEnd('quiet');say('\u26a0 The fleet is opening fire on you!');sfx('lock');wingLine(['You did that. I am not firing on our own people.','They are shooting back! Get us out of here!','Break away, boss! Break away!'])}
 function drop(e){var i=en.indexOf(e);if(i>=0){scene.remove(e.g);en.splice(i,1)}i=HOS.jets.indexOf(e);if(i>=0)HOS.jets.splice(i,1)}
 function calm(why){var was=HOS.lvl;HOS.lvl=0;HOS.dmg=0;window.swNavyHostile=false;if(was===2)HOS.grudge=tt+600;
 HOS.jets.slice().forEach(function(e){if(why==='quiet'||why==='dead')drop(e);else e.flee=6});
 if(was===2&&why==='away'){say('You are clear. The fleet has stopped firing');wingLine(['We are clear. Please never do that again.','They have stopped. They will not forget it for a while.'])}}
 /* a ship's gun firing where you are about to be */
 function fire(from,speed,col,dmg,spread){var d=from.distanceTo(pl.pos),at=pl.pos.clone();if(pl.vel)at.addScaledVector(pl.vel,d/speed);var v=at.sub(from).normalize();v.x+=(R()-.5)*spread;v.y+=(R()-.5)*spread*.6;v.z+=(R()-.5)*spread;var n=bolts.length;shoot(from,v.normalize().multiplyScalar(speed),col,1.4,dmg,'e');if(bolts.length>n){var b=bolts[bolts.length-1];b.fleet=true;b.m.scale.x=b.m.scale.y=.6}}
-function missile(from){if(FOEM.list.length>=2||AS.on||cine||DOCK)return false;var s=new T.Sprite(thrMat(0xff3a20,1));s.position.copy(from);s.frustumCulled=false;scene.add(s);FOEM.list.push({s:s,v:pl.pos.clone().sub(from).normalize().add(V(0,.7,0)).normalize(),t:0,lost:false});say('MISSILE INCOMING: LOOP or ROLL!');wpsPlay('vls',from,0,7000);return true}
-function jet(){var home=CV.cv.hp>0,side=HOS.jets.length%2?8:-8,c=cvCentre(),at=home?cvW(CV.cv,side,cvDeckY+16,120):V(c.x+(R()-.5)*2000,cvSeaY()+1100,c.z+(R()-.5)*2000);
+function missile(from){if(FOEM.list.length>=3||AS.on||cine||DOCK)return false;var s=new T.Sprite(thrMat(0xff3a20,1));s.position.copy(from);s.frustumCulled=false;scene.add(s);FOEM.list.push({s:s,v:pl.pos.clone().sub(from).normalize().add(V(0,.7,0)).normalize(),t:0,lost:false});say('MISSILE INCOMING: LOOP or ROLL!');wpsPlay('vls',from,0,7000);return true}
+var deckOut=false;
+function jet(){var home=CV.cv.hp>CV.cv.max*.45,side=HOS.jets.length%2?8:-8,c=cvCentre(),at=home?cvW(CV.cv,side,cvDeckY+16,120):V(c.x+(R()-.5)*2000,cvSeaY()+1100,c.z+(R()-.5)*2000);
 var e=mkEnemy(at,'fighter');while(e.m.children.length)e.m.remove(e.m.children[0]);var body=cvJetMesh();body.userData.burn.visible=true;e.m.add(body);
 e.navy=true;e.pol=false;e.lb=null;e.wl=e.wr=false;e.spawn=0;e.rad=10;e.hp=e.max=Math.max(40,e.max);e.dir.copy(home?cvFwd().setY(.3):pl.pos.clone().sub(at)).normalize();e.run=true;e.rt=0;e.cd=1.5;e.msl=4+R()*5;e.away=R()*6.28;HOS.jets.push(e);
 if(home){for(var i=0;i<8;i++)puff(at.x+(R()-.5)*14,at.y-10,at.z+(R()-.5)*14,6+R()*8,1.4,false,0,0,3)}}
@@ -10134,13 +10135,18 @@ var upd=update;update=function(dt){upd(dt);if(paused)return;
 HOS.jets=HOS.jets.filter(function(e){return en.indexOf(e)>=0});
 if(HOS.lvl<2){if(HOS.lvl&&tt-HOS.last>15){HOS.lvl=0;HOS.dmg=0;say('\ud83d\udcfb Roger, weapons tight. Watch your fire')}if(HOS.jets.length&&(!CV||!RW.on||space))calm('quiet');return}
 if(!CV||!RW.on||space){calm('quiet');return}if(dead){calm('dead');return}if(PEACE){calm('peace');say('Peaceful mode: the fleet holds its fire');return}
-var c=cvCentre();if(Math.hypot(pl.pos.x-c.x,pl.pos.z-c.z)>6500){if((HOS.far+=dt)>3){calm('away');return}}else HOS.far=0;
+var c=cvCentre();if(Math.hypot(pl.pos.x-c.x,pl.pos.z-c.z)>9500){if((HOS.far+=dt)>3){calm('away');return}}else HOS.far=0;
 CVR.next=Math.max(CVR.next||0,120);if(EN||J)return;
-var ships=alive(),near=ships.filter(function(o){return o.g.position.distanceTo(pl.pos)<5500});
-if((HOS.sam-=dt)<=0){HOS.sam=2;if(near.length){var o=near[Math.floor(R()*near.length)],lm=o.g.userData.vls?null:fzFind(o,'essm',pl.pos),at=lm?fzMuzzle(o,lm):o.g.userData.vls?fzVls(o):cvW(o,0,o.high+18,o.len*.45);if(missile(at)){HOS.sam=(10+R()*4)*DF().rate;for(var k=0;k<6;k++)puff(at.x+(R()-.5)*9,at.y-6,at.z+(R()-.5)*9,8+R()*8,1.6,false,0,0,6)}}}
+var ships=alive(),near=ships.filter(function(o){return o.g.position.distanceTo(pl.pos)<8000});
+/* radar cannot see you below the horizon, and a stealth jet is hard to see far out */
+var low=pl.pos.y-cvSeaY()<70,dim=low||f22On()&&F22.stealth&&F22.reveal<=0;if(dim)near=near.filter(function(o){return o.g.position.distanceTo(pl.pos)<2500});
+if(low&&!HOS.lowTold&&Math.hypot(pl.pos.x-c.x,pl.pos.z-c.z)>2500){HOS.lowTold=1;say('You are under their radar. Stay low')}
+if((HOS.sam-=dt)<=0){HOS.sam=2;if(near.length){var o=near[Math.floor(R()*near.length)],lm=o.g.userData.vls?null:fzFind(o,'essm',pl.pos),at=lm?fzMuzzle(o,lm):o.g.userData.vls?fzVls(o):cvW(o,0,o.high+18,o.len*.45);if(missile(at)){HOS.sam=(9+R()*4)*DF().rate;HOS.pair=.8;HOS.from=at.clone();for(var k=0;k<6;k++)puff(at.x+(R()-.5)*9,at.y-6,at.z+(R()-.5)*9,8+R()*8,1.6,false,0,0,6)}}}
+if(HOS.pair>0&&(HOS.pair-=dt)<=0&&HOS.from&&near.length){if(missile(HOS.from))for(var k2=0;k2<4;k2++)puff(HOS.from.x+(R()-.5)*9,HOS.from.y-6,HOS.from.z+(R()-.5)*9,8+R()*8,1.6,false,0,0,6)}
 ships.forEach(function(o,i){var dd=o.g.position.distanceTo(pl.pos);if(dd>1100)return;var mm=fzFind(o,dd<600?'ciws':'gun',pl.pos)||fzFind(o,'ciws',pl.pos);if(mm)fzAim(o,mm,pl.pos,dt);if((tt+i*.9)%2.6>1.2||(o.gt=(o.gt||0)-dt)>0)return;o.gt=.24*DF().rate;var from=mm?fzMuzzle(o,mm):cvW(o,0,o.high+18,o.len*.35);fire(from,950,0xffb040,1,.05);if(mm)wpsGun(o,mm)});
-var most=Math.max(2,Math.min(4,Math.round(2.6*DF().cnt)));
-if((HOS.jet-=dt)<=0&&HOS.jets.length<most){HOS.jet=HOS.jets.length<2?2.5:14;if(!HOS.jets.length)cvSay(CV.cv.hp>0?'Fighters launching. You are now a target':'Patrol, engage that aircraft',1);jet()}};
+var most=Math.max(3,Math.min(6,Math.round(3.8*DF().cnt)));
+if(CV.cv.hp<=CV.cv.max*.45&&!deckOut){deckOut=true;say('Their flight deck is wrecked. No more fighters can launch')}if(CV.cv.hp>CV.cv.max*.45)deckOut=false;
+if((HOS.jet-=dt)<=0&&HOS.jets.length<most&&(!deckOut||!HOS.jets.length&&!HOS.patrol)){if(deckOut)HOS.patrol=1;HOS.jet=HOS.jets.length<2?2.5:14;if(!HOS.jets.length)cvSay(CV.cv.hp>0?'Fighters launching. You are now a target':'Patrol, engage that aircraft',1);jet()}};
 RW.navy=function(){return{HOS:HOS,hit:window.swFleetHit,calm:calm}};
 })();
 /* ===== the strike group, modelled on the real ships: a Nimitz class carrier, a Ticonderoga class cruiser and Arleigh Burke destroyers =====
@@ -10566,9 +10572,12 @@ if(alt>70||BC.t<.25)BC.pos.copy(want);
 BC.pos.y=Math.max(BC.pos.y,floor(BC.pos.x,BC.pos.z)+14);BC.look.copy(p).addScaledVector(BC.dir,alt>70?4.5:2);
 /* a short drop plays in slow motion so you can see it */
 if(BC.total<4){gSlow=Math.max(gSlow,.1);gSlowV=.4}
-top.textContent='BOMB CAMERA\n'+Math.max(0,Math.round(alt))+' m above ground';top.style.whiteSpace='pre'}
+top.textContent='BOMB CAMERA\n'+Math.max(0,Math.round(alt))+' m above ground'+(n.fleet?'\nthey have '+n.fleet.pct+'% to stop it':'');top.style.whiteSpace='pre'}
+else if(n.down){BC.phase='down';BC.t=0;BC.at=n.down;top.textContent='SHOT DOWN';gSlow=Math.max(gSlow,.1)}
 else{var at=n.b&&!n.fall?n.b.clone():V(BC.prev.x,floor(BC.prev.x,BC.prev.z),BC.prev.z);if(BC.total<0){stop();return}
 BC.phase='boom';BC.t=0;BC.at=at;BC.start=BC.pos.clone();BC.startLook=BC.look.clone();BC.end=vantage(at);top.textContent='IMPACT'}}
+/* they got it: hold on the wreckage a moment, then give you back the jet */
+if(BC.phase==='down'){BC.pos.lerp(BC.at.clone().addScaledVector(BC.dir,-70).addScaledVector(BC.side,45).add(V(0,18,0)),Math.min(1,3*dt));BC.look.lerp(BC.at,Math.min(1,8*dt));if(BC.t>2.2){stop();return}}
 if(BC.phase==='boom'){var at=BC.at,k=ease(Math.min(1,BC.t/1.5)),a=Math.max(0,BC.t-1.5)*.035,off=BC.end.clone().sub(at),c=Math.cos(a),s=Math.sin(a),orb=V(at.x+off.x*c+off.z*s,BC.end.y,at.z-off.x*s+off.z*c);
 BC.pos.copy(BC.start).lerp(orb,k);BC.pos.y=Math.max(BC.pos.y,floor(BC.pos.x,BC.pos.z)+60);
 var mid=at.clone();mid.y+=120+Math.min(1150,BC.t*170);BC.look.copy(BC.startLook).lerp(mid,ease(Math.min(1,BC.t/.8)));
@@ -11163,6 +11172,245 @@ place0.parentNode.insertBefore(pb,place0);
 var kb=document.createElement('button');kb.type='button';kb.textContent='Google view token';kb.addEventListener('click',function(){closePanel();paused=false;keyBox()});place0.parentNode.insertBefore(kb,place0);
 var oDraw=setDraw;setDraw=function(){oDraw();var at=pzList.children[1];setRow('\ud83d\uddfa','Google view',label(),function(){if(!GM.on&&!token){keyBox();return}set(!GM.on);setDraw()});pzList.insertBefore(pzList.lastChild,at)};
 },0);
+})();
+
+/* ---------- REAL BUILDING SHAPES: free public building data where there is some. It feeds the same building system, so everything still breaks ----------
+   Tokyo, New York and France: the official buildings replace the map's own. Rest of the US: only the buildings the map is missing are added. */
+var RB={on:true,cache:new Map(),busy:0,fail:{},pause:{},told:{},err:'',shown:'',added:0};
+try{if(localStorage.getItem('swReal')==='off')RB.on=false}catch(e){}
+function rbBox(a){return function(lat,lon){return lat>a[0]&&lat<a[2]&&lon>a[1]&&lon<a[3]}}
+var RBS=[
+{id:'tokyo',name:'Tokyo',by:'Project PLATEAU (MLIT), CC BY 4.0, via github.com/indigo-lab/plateau-tokyo23ku-building-mvt-2020',has:rbBox([35.52,139.56,35.82,139.92]),get:rbTokyo},
+{id:'nyc',name:'New York',by:'NYC Open Data',has:rbBox([40.49,-74.27,40.92,-73.68]),get:rbNyc},
+{id:'fr',name:'France',by:'IGN BD TOPO, Licence Ouverte',has:rbBox([41.3,-5.2,51.1,9.6]),get:rbFr},
+{id:'us',name:'US',by:'USA Structures: FEMA and Oak Ridge National Laboratory, CC BY 4.0',has:inUS,fill:true,get:rbUs}];
+
+function rbFetch(url,bin){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},20000);
+return fetch(url,c?{signal:c.signal}:undefined).then(function(r){if(bin&&(r.status===404||r.status===204))return null;if(!r.ok)throw new Error('HTTP '+r.status);return bin?r.arrayBuffer():r.json()}).then(function(v){clearTimeout(t);return v},function(e){clearTimeout(t);throw e})}
+function rbUnzip(buf){var b=new Uint8Array(buf);if(b[0]!==31||b[1]!==139)return Promise.resolve(buf);if(!window.DecompressionStream)return Promise.reject(new Error('this browser cannot unpack the tiles'));
+return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+
+/* Tokyo comes as small map tiles, two zoom steps finer than the game's */
+function rbTokyo(box,i,j){var all=[],a,b;
+function one(x,y){return rbFetch('https://indigo-lab.github.io/plateau-tokyo23ku-building-mvt-2020/16/'+x+'/'+y+'.pbf',true).then(function(buf){if(!buf)return[];return rbUnzip(buf).then(function(u){var out=[],m=readTile(u),s=65536;
+m.read('bldg',function(tags,type,geom,ext){if(type!==3)return;geom.forEach(function(r){if(r.length<6||area2(r)<=0)return;var cx=0,cy=0,k,np=r.length/2;for(k=0;k<r.length;k+=2){cx+=r[k];cy+=r[k+1]}cx/=np;cy/=np;if(cx<0||cy<0||cx>=ext||cy>=ext)return;var p=[];for(k=0;k<r.length;k+=2)p.push((x+r[k]/ext)/s,(y+r[k+1]/ext)/s);var h=+tags.measuredHeight;out.push({p:p,h:h>0&&h<700?h:0})})});return out})})}
+for(a=0;a<4;a++)for(b=0;b<4;b++)all.push(one(i*4+a,j*4+b));return Promise.all(all).then(function(L){return[].concat.apply([],L)})}
+/* the other three answer with outlines in latitude and longitude */
+function rbGeo(j,heightOf){if(!j||!j.features)throw new Error((j&&(j.message||j.error&&j.error.message))||'no building list');var out=[];
+j.features.forEach(function(f){var g=f.geometry;if(!g)return;var polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+polys.forEach(function(poly){var r=poly[0];if(!r||r.length<4)return;var p=[];for(var k=0;k<r.length;k++){var m=merc(r[k][1],r[k][0]);p.push(m.x,m.y)}var h=heightOf(f.properties||{});out.push({p:p,h:h>0&&h<900?h:0})})});return out}
+function rbNyc(b){return rbFetch('https://data.cityofnewyork.us/resource/5zhs-2jue.geojson?$limit=8000&$where='+encodeURIComponent('within_box(the_geom,'+b.n+','+b.w+','+b.s+','+b.e+')')).then(function(j){return rbGeo(j,function(q){return+(q.height_roof||q.heightroof||0)*.3048})})}
+function rbFr(b){return rbFetch('https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=BDTOPO_V3:batiment&outputFormat=application/json&srsName=CRS:84&COUNT=5000&BBOX='+[b.w,b.s,b.e,b.n].join(',')+',urn:ogc:def:crs:OGC:1.3:CRS84').then(function(j){return rbGeo(j,function(q){return+q.hauteur||(+q.nombre_d_etages||0)*3.1})})}
+function rbUs(b){var u='https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/USA_Structures_View/FeatureServer/0/query?where=1%3D1&geometry='+[b.w,b.s,b.e,b.n].join(',')+'&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=HEIGHT&geometryPrecision=6&f=geojson';
+function H(q){return+q.HEIGHT||0}
+return rbFetch(u).then(function(j){var a=rbGeo(j,H),more=j.exceededTransferLimit||j.properties&&j.properties.exceededTransferLimit;if(!more)return a;return rbFetch(u+'&resultOffset='+j.features.length).then(function(k){return a.concat(rbGeo(k,H))},function(){return a})})}
+
+/* trim an outline to the corners that matter, wind it the way the game expects, and measure it */
+function rbShape(p){var n=p.length/2,m=RW.A.m,x0=p[0],y0=p[1],q=[],i;
+for(i=0;i<n;i++){var x=(p[i*2]-x0)*m,y=(p[i*2+1]-y0)*m,L=q[q.length-1];if(!L||Math.hypot(x-L[0],y-L[1])>.8)q.push([x,y,p[i*2],p[i*2+1]])}
+if(q.length>1&&Math.hypot(q[0][0]-q[q.length-1][0],q[0][1]-q[q.length-1][1])<=.8)q.pop();
+for(i=0;i<q.length&&q.length>4;i++){var a=q[(i+q.length-1)%q.length],c=q[(i+1)%q.length],dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy)||1;if(Math.abs(dy*(q[i][0]-a[0])-dx*(q[i][1]-a[1]))/l<.55){q.splice(i,1);i--}}
+if(q.length<3)return null;var s=0,cx=0,cy=0;for(i=0;i<q.length;i++){var j=(i+1)%q.length;s+=q[i][0]*q[j][1]-q[j][0]*q[i][1];cx+=q[i][2];cy+=q[i][3]}if(Math.abs(s)<16)return null;if(s<0)q.reverse();
+var out=new Float64Array(q.length*2);for(i=0;i<q.length;i++){out[i*2]=q[i][2];out[i*2+1]=q[i][3]}return{p:out,cx:cx/q.length,cy:cy/q.length,area:Math.abs(s)/2}}
+function rbFind(o,mx,my){var n=16384,gxx=Math.max(0,Math.min(63,Math.floor((mx*n-o.i)*64))),gy=Math.max(0,Math.min(63,Math.floor((my*n-o.j)*64))),L=o.grid[gy*64+gxx];if(L)for(var i=0;i<L.length;i++)if(inside(mx,my,L[i].p))return L[i];return null}
+function rbCells(o,p){var n=16384,ax=63,ay=63,bx=0,by=0;for(var i=0;i<p.length;i+=2){var u=Math.max(0,Math.min(63,Math.floor((p[i]*n-o.i)*64))),v=Math.max(0,Math.min(63,Math.floor((p[i+1]*n-o.j)*64)));ax=Math.min(ax,u);bx=Math.max(bx,u);ay=Math.min(ay,v);by=Math.max(by,v)}
+var out=[];for(var y=ay;y<=by;y++)for(var x=ax;x<=bx;x++)out.push(y*64+x);return out}
+function rbAddOne(o,S,h){var n=16384,lx=S.cx*n-o.i,ly=S.cy*n-o.j,B={id:o.b.length,p:S.p,cx:S.cx,cy:S.cy,h:h,mh:0,col:null,area:S.area,hp:Math.max(24,Math.min(700,S.area*h/45)),cell:Math.floor(ly*CELLS)*CELLS+Math.floor(lx*CELLS),real:true};
+o.b.push(B);o.cells[B.cell].b.push(B);rbCells(o,S.p).forEach(function(k){(o.grid[k]||(o.grid[k]=[])).push(B)})}
+/* true if the map already has a building where this one would go */
+function rbThere(o,S){if(rbFind(o,S.cx,S.cy))return true;var keys=rbCells(o,S.p);for(var k=0;k<keys.length;k++){var L=o.grid[keys[k]];if(!L)continue;for(var i=0;i<L.length;i++){var B=L[i];if(B.real)continue;if(inside(B.cx,B.cy,S.p))return true;var hit=0;for(var v=0;v<S.p.length;v+=2)if(inside(S.p[v],S.p[v+1],B.p)&&++hit>1)return true}}return false}
+
+/* put the real buildings into one tile of the map */
+function rbPut(o,e){var n=16384,list=[],added=0;
+e.raw.forEach(function(q){var S=rbShape(q.p);if(!S||Math.floor(S.cx*n)!==o.i||Math.floor(S.cy*n)!==o.j)return;var h=q.h;
+if(!h){var old=rbFind(o,S.cx,S.cy),r=hashf(S.cx*1e5,S.cy*1e5);h=old?old.h:S.area<60?3:S.area<420?3.8+r*3.5:6+r*5}list.push({S:S,h:h})});
+if(e.s.fill){var adds=list.filter(function(q){return!rbThere(o,q.S)});adds.forEach(function(q){rbAddOne(o,q.S,q.h)});added=adds.length}
+else{if(list.length<Math.max(3,o.b.length*.6)&&!e.applied)return 0;var hits=[];
+if(!e.applied){var g=RW.gone[o.key];if(g)o.b.forEach(function(B){if(g[B.id])hits.push([B.cx,B.cy,g[B.id]])});
+for(var k in RUINS){var a=k.split(','),m=merc(+a[0],+a[1]);if(Math.floor(m.x*n)===o.i&&Math.floor(m.y*n)===o.j)hits.push([m.x,m.y,{dx:RUINS[k][0],dz:RUINS[k][1]}])}delete RW.gone[o.key]}
+o.b=[];o.grid=[];o.cells.forEach(function(c){c.b=[]});list.forEach(function(q){rbAddOne(o,q.S,q.h)});added=list.length;o.grouped=false;
+if(hits.length){groups(o);hits.forEach(function(h){var B=rbFind(o,h[0],h[1]);if(B){mark(B.st,h[2]);keepRuin(B.st,h[2])}})}}
+e.applied=true;e.added=added;o.grouped=false;o.rbSrc=added?e.s:null;
+if(added){if(o.trees){root.remove(o.trees);o.trees=null}o.cells.forEach(function(c){if(!c.b.length)drop(c);else c.dirty=true});RB.added+=added;
+if(!RB.told[e.s.id]){RB.told[e.s.id]=1;say(e.s.fill?'Added buildings the map was missing':'Real '+e.s.name+' buildings loaded')}}
+return added}
+/* not in the middle of a collapse or a fire */
+function rbWhenCalm(o,e){if(!RB.on||VT.get(o.key)!==o||RB.cache.get(o.key)!==e)return;if(falls.length||WQ.length||burn.length){setTimeout(function(){rbWhenCalm(o,e)},1500);return}
+try{rbPut(o,e)}catch(x){RB.err='buildings: '+x.message}}
+/* a tile read again later gets its real buildings straight away, so what you destroyed stays destroyed */
+var rbParse=parse;parse=function(i,j,buf){var o=rbParse(i,j,buf),e=RB.on&&RB.cache.get(o.key);if(e){o.rb='done';try{rbPut(o,e)}catch(x){RB.err='buildings: '+x.message}}return o};
+
+function rbAsk(o){var n=16384,ll=unmerc((o.i+.5)/n,(o.j+.5)/n),src=RBS.filter(function(s){return s.has(ll.lat,ll.lon)&&!(RB.pause[s.id]>Date.now())});
+if(!src.length){o.rb='none';return}o.rb='busy';RB.busy++;var box={w:o.i/n*360-180,e:(o.i+1)/n*360-180,n:unmerc(0,o.j/n).lat,s:unmerc(0,(o.j+1)/n).lat},broke=false;
+function done(v){o.rb=v;RB.busy--;if(broke&&v==='none')setTimeout(function(){if(o.rb==='none')o.rb=null},20000)}
+(function go(k){if(k>=src.length){done('none');return}var s=src[k];
+s.get(box,o.i,o.j).then(function(raw){RB.fail[s.id]=0;if(!s.fill&&raw.length<Math.max(3,o.b.length*.6)){go(k+1);return}
+var e={s:s,raw:raw,applied:false,added:0};RB.cache.set(o.key,e);
+if(RB.cache.size>50){var keys=Array.from(RB.cache.keys());for(var i=0;i<keys.length&&RB.cache.size>50;i++)if(!RW.gone[keys[i]]&&!VT.get(keys[i]))RB.cache.delete(keys[i])}
+done('done');rbWhenCalm(o,e)}).catch(function(x){broke=true;RB.err=s.name+': '+x.message;RB.fail[s.id]=(RB.fail[s.id]||0)+1;
+if(RB.fail[s.id]>=3){RB.fail[s.id]=0;RB.pause[s.id]=Date.now()+90000;if(!RB.told[s.id+'x']){RB.told[s.id+'x']=1;say(s.name+' building data would not load ('+x.message+'). Using the usual buildings.')}}go(k+1)})})(0)}
+var rbCity=city;city=function(){rbCity();if(!RB.on||RW.gm&&RW.gm.on)return;for(var k=0;k<near.length&&RB.busy<2;k++){if(near[k].d>1800)break;if(!near[k].o.rb)rbAsk(near[k].o)}};
+
+/* say whose data is on screen */
+var rbCred=document.createElement('div');rbCred.id='rbCred';rbCred.style.cssText='position:fixed;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:calc(env(safe-area-inset-bottom,0px) + 15px);z-index:9;pointer-events:none;display:none;padding:0 6px;font:8.5px system-ui,sans-serif;color:#fff;text-align:left;text-shadow:0 0 3px #000,0 0 3px #000;line-height:1.3';document.body.appendChild(rbCred);
+var rbUpd=update,rbT=0;update=function(dt){rbUpd(dt);if((rbT-=dt)>0)return;rbT=.5;var line='';
+if(RB.on&&RW.on&&!space&&!(RW.gm&&RW.gm.live)){var n=16384,o=VT.get(Math.floor(mxOf(pl.pos.x)*n)+'/'+Math.floor(myOf(pl.pos.z)*n));if(o&&o.rbSrc)line='Buildings here: '+o.rbSrc.by}
+if(line!==RB.shown){RB.shown=line;rbCred.textContent=line;rbCred.style.display=line?'block':'none';if(!(RW.gm&&RW.gm.live))hudEl.style.bottom='calc(env(safe-area-inset-bottom,0px) + '+(line?28:2)+'px)'}};
+
+function rbSet(on){RB.on=on;try{localStorage.setItem('swReal',on?'on':'off')}catch(e){}
+VT.forEach(function(o,key){if(!o)return;if(!on&&o.rbSrc){dropTile(o);VT.delete(key);delete RW.gone[key]}else o.rb=null});RB.cache.clear();RB.told={};RB.pause={};say(on?'Real city buildings on':'Real city buildings off')}
+RB.here=function(){var n=16384,o=VT.get(Math.floor(mxOf(pl.pos.x)*n)+'/'+Math.floor(myOf(pl.pos.z)*n));if(!o)return null;var r=o.b.filter(function(b){return b.real}),h=r.map(function(b){return b.h});return{total:o.b.length,real:r.length,rb:o.rb,src:o.rbSrc&&o.rbSrc.id,hmin:Math.min.apply(null,h)|0,hmax:Math.max.apply(null,h)|0,meshes:o.cells.filter(function(c){return c.mesh}).length,gone:Object.keys(RW.gone[o.key]||{}).length,cred:rbCred.textContent,err:RB.err}};
+RW.rb=RB;RW.rbSet=rbSet;
+setTimeout(function(){var oDraw=setDraw;setDraw=function(){oDraw();var at=pzList.children[2];setRow('\ud83c\udfd9','Real city buildings',RB.on?'ON':'OFF',function(){rbSet(!RB.on);setDraw()});pzList.insertBefore(pzList.lastChild,at)}},0);
+
+/* ===== the strike group can be locked on and fought, and it defends itself in layers like a real one:
+   radar warning, fighters, long range missiles, gun air bursts, then interceptor missiles, Phalanx guns and decoys against anything you shoot at it ===== */
+(function(){
+var ST={shots:[],sam:[],nukes:0,jink:0,jam:0,jamT:5,lockT:0,warned:-99,flakT:1,smoke:0,stopped:0,hits:0,told:-99};
+var NAME={carrier:'CARRIER',cruiser:'CRUISER',destroyer:'DESTROYER'};
+function live(){return !!(CV&&RW.on&&!space)}
+function hos(){return !!window.swNavyHostile}
+function afloat(){return live()?CV.ships.filter(function(o){return o.hp>0}):[]}
+function aimAt(o){return cvW(o,0,o.kind==='carrier'?o.high+4:12,0)}
+function skill(){return Math.max(.6,Math.min(1.25,.55+.45*DF().cnt))}
+function say2(t){if(tt-ST.told>2.5){ST.told=tt;say(t)}}
+/* ---- the odds: how likely they are to stop what you send, from how you are flying when you let it go ---- */
+function curve(pts,x){if(x<=pts[0][0])return pts[0][1];for(var i=1;i<pts.length;i++)if(x<=pts[i][0]){var a=pts[i-1],b=pts[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return pts[pts.length-1][1]}
+function strength(){if(!CV)return 0;var all=0,got=0;CV.ships.forEach(function(o){var w=o.kind==='carrier'?1.5:o.kind==='cruiser'?2:1;all+=w;if(o.hp>0)got+=o.hp<o.max*.35?w*.5:w});return all?got/all:0}
+function flying(){var h=pl.pos.y-cvSeaY(),v=Math.max(0,pl.sp),ah=curve([[0,-20],[70,-16],[300,-5],[700,0],[1800,12],[4000,18]],h),av=curve([[0,16],[80,11],[200,3],[350,-5],[600,-13],[1200,-18]],v);
+var f=[[h<70?'under radar':ah<0?'low':'high',ah],[av<0?'fast':'slow',av]];if(ST.jink>0)f.push(['jinking',-12]);if(f22On()&&F22.stealth)f.push(['stealth',-12]);return f}
+function swarm(){var n=0;bolts.forEach(function(b){if(b.own==='p'&&b.seen&&b.l>0&&!b.stopped)n++});return n}
+function odds(time,lob){var d=strength();if(!d)return{p:0,pct:0,why:'',f:[]};var f=flying(),at=curve([[0,-22],[1,-14],[2.5,-4],[4,4],[7,14],[14,20]],time);f.push([at<0?'quick hit':'long flight',at]);if(lob)f.push(['lofted',10]);var n=swarm();if(n)f.push(['your missiles',-Math.min(24,n*6)]);
+var sum=55;f.forEach(function(x){sum+=x[1]});var left=.35+.65*d;if(left<.93)f.push(['fleet damaged',-sum*(1-left)]);
+var pct=Math.round(Math.max(5,Math.min(92,sum*left*skill())));
+var why=f.filter(function(x){return Math.abs(x[1])>=4}).sort(function(a,b){return Math.abs(b[1])-Math.abs(a[1])}).slice(0,3).map(function(x){return x[0]+(x[1]>0?' \u2191':' \u2193')}).join(', ');
+return{p:pct/100,pct:pct,why:why,f:f}}
+/* how long a plain drop would fall from here */
+function dropTime(){var h=Math.max(1,pl.pos.y-cvSeaY()),vy=-Math.sin(pl.pitch)*Math.max(0,pl.sp);return(vy+Math.sqrt(vy*vy+480*h))/240}
+function onFleet(at){return afloat().some(function(o){return Math.hypot(o.g.position.x-at.x,o.g.position.z-at.z)<800})}
+/* ---- nukes: dropped or lobbed, they track it and try to break it up before it goes off ---- */
+function launch(from,b,hit,dur){var s=new T.Sprite(thrMat(0xfff0c0,1));s.scale.setScalar(11);s.position.copy(from);s.frustumCulled=false;scene.add(s);ST.sam.push({s:s,from:from,n:b,t:0,dur:dur,hit:hit,off:V((R()-.5)*90,(R()-.5)*60,(R()-.5)*90)});wpsPlay('ram',from);wpsPlay('vls',from)}
+function shooters(at,many){return afloat().sort(function(a,b){return a.g.position.distanceTo(at)-b.g.position.distanceTo(at)}).slice(0,many)}
+function muzzle(o,at){var m=mounts(o,'ram',at)||mounts(o,'essm',at);if(m){fzAim(o,m,at,.8);return fzMuzzle(o,m)}return o.g.userData.vls?fzVls(o):cvW(o,0,o.high+8,0)}
+function scrap(n){var at=n.m.position.clone();n.down=at.clone();scene.remove(n.m);if(n.model)scene.remove(n.model);var i=shots.indexOf(n);if(i>=0)shots.splice(i,1);
+burst(at,60,0xffd9a0,130,1.1,30);burst(at,24,0x50ff70,60,1.6,40);/* it breaks apart: no nuclear blast, just the casing and its fuel */
+if(at.distanceTo(pl.pos)>250)boom(at,.45);for(var k=0;k<5;k++)puff(at.x+(R()-.5)*18,at.y+(R()-.5)*18,at.z+(R()-.5)*18,10+R()*12,3,false,0,0,3);
+meter.textContent='';nmark.visible=false;ST.nukes++;say('\u2622 They shot your nuke down!')}
+function nukes(dt){for(var i=shots.length-1;i>=0;i--){var n=shots[i];if(!(n.fall||n.b)||n.tg||n.hold>0||n.fall&&!n.vel)continue;
+if(!n.seen){n.seen=true;var target=n.fall?n.at:n.b;if(!onFleet(target))continue;var total=n.fall?n.eta+n.t:n.d,o=odds(total,!n.fall);if(!o.p)continue;
+var doomed=ST.force!==undefined?!!ST.force:R()<o.p;n.fleet={total:total,pct:o.pct,dur:Math.max(.15,Math.min(.55,total*.35)),doomed:doomed,kill:total*(.55+R()*.2),shot:false};
+if(window.swFleetHit)swFleetHit(afloat()[0],9999);say('\u2622 Nuke detected. They have a '+o.pct+'% chance to stop it')}
+var q=n.fleet;if(!q)continue;
+if(!q.shot&&n.t>=q.kill-q.dur){q.shot=true;shooters(n.m.position,q.doomed?2:3).forEach(function(s,k){launch(muzzle(s,n.m.position),n,q.doomed&&k===0,q.dur*(1+k*.12));var c=mounts(s,'ciws',n.m.position);if(c){fzAim(s,c,n.m.position,.8);wpsGun(s,c);var mz=fzMuzzle(s,c);for(var j=0;j<3;j++)fzStream(mz,n.m.position.clone().add(V((R()-.5)*40,(R()-.5)*30,(R()-.5)*40)),.03)}})}
+if(q.doomed&&n.t>=q.kill)scrap(n)}
+for(var k=ST.sam.length-1;k>=0;k--){var x=ST.sam[k];x.t+=dt;var u=Math.min(1,x.t/x.dur),gone=shots.indexOf(x.n)<0,to=gone?x.s.position.clone():x.n.m.position.clone();if(!x.hit)to.add(x.off);if(!gone)x.s.position.lerpVectors(x.from,to,u);puff(x.s.position.x,x.s.position.y,x.s.position.z,3,.8,false,0,0,.3);if(u>=1||gone){burst(x.s.position,14,0xffc060,60,.4);scene.remove(x.s);x.s.material.dispose();ST.sam.splice(k,1)}}}
+/* the odds on screen: while you hold the nuke button, and while it is on its way */
+function readout(){var line='';for(var i=0;i<shots.length;i++)if(shots[i].fleet){line='they have '+shots[i].fleet.pct+'% to stop it';break}
+if(!line&&aimR&&afloat().length){var d=2.5+aimR/6000,at=nukeTarget().addScaledVector(pl.fwd,Math.max(0,pl.sp)*d);if(onFleet(at)){var o=odds(d,true);line='ON THE FLEET \u00b7 '+o.pct+'% they stop it'+(o.why?'\n'+o.why:'')}}
+meter.style.fontSize=line?'16px':'20px';if(line){meter.style.whiteSpace='pre-line';meter.textContent=meter.textContent.replace('\nrelease to fire \u00b7 slide up or down','')+'\n'+line}}
+/* ---- lock on: the Target button finds them; once they are hostile the lock does too ---- */
+var tp=tPos;tPos=function(t){return t.k==='ship'?aimAt(t.o):tp(t)};
+var ta=tAlive;tAlive=function(t){return t.k==='ship'?live()&&CV.ships.indexOf(t.o)>=0&&t.o.hp>0:ta(t)};
+var cycling=false,cy=cycleTarget;cycleTarget=function(){cycling=true;try{cy()}finally{cycling=false}};
+var tl=tList;tList=function(maxA){var out=tl(maxA);if(!(cycling||hos()))return out;
+afloat().forEach(function(o){o.rad=o.kind==='carrier'?60:28;var t={o:o,k:'ship'},d=aimAt(o).sub(pl.pos),len=d.length();if(len>12000||!len)return;var a=Math.acos(Math.max(-1,Math.min(1,d.divideScalar(len).dot(pl.fwd))));if(a>=maxA)return;
+t.a=a;t.d=len;/* a ship you are pointing at comes before anything else near the sight */
+t.score=(a<.35?a*.5-.12:a+len/12000*.35)+(o.kind==='carrier'?0:.04);out.push(t)});out.forEach(function(t){if(t.score===undefined){var q=tPos(t).clone().sub(pl.pos),len=q.length()||1;t.a=Math.acos(Math.max(-1,Math.min(1,q.divideScalar(len).dot(pl.fwd))));t.score=t.a+len/6000*.35}});return out.sort(function(a,b){return a.score-b.score})};
+var gf=window.gsFoe;window.gsFoe=function(t){return t&&t.k==='ship'?hos():!gf||gf(t)};
+var ul=updLock;updLock=function(dt){ul(dt);if(!TG||TG.k!=='ship'){ST.lockT=0;return}var o=TG.o,label=tbox.lastChild.firstChild,d=aimAt(o).distanceTo(pl.pos),dist=d>1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m';
+/* keep the ship's name the right way up while the box is still closing in */
+tbox.style.transform=tbox.style.transform.replace(/ rotate\([^)]*\)/,'');
+/* their electronic warfare breaks the lock now and then when you are far out */
+if(hos()&&!PEACE){if((ST.jamT-=dt)<=0){if(ST.jam>0){ST.jam=0;ST.jamT=7+R()*5}else if(d>1800){ST.jam=1;ST.jamT=2.2;say2('They are jamming your lock. Get closer')}else ST.jamT=1}}else ST.jam=0;
+if(ST.jam&&d>1800){lockP=0;tlead.style.display='none'}
+label.style.whiteSpace='pre';label.textContent=(ST.jam&&d>1800?'JAMMED ':lockP>=1?'◆ LOCKED ':'')+(hos()?'':'FRIENDLY ')+NAME[o.kind]+' '+dist;
+if(hos()&&nkCd<=0){var far=Math.hypot(pl.pos.x-o.g.position.x,pl.pos.z-o.g.position.z),fall=dropTime(),lob=far>pl.sp*fall+700,n=odds(lob?2.5+far/6000:fall,lob);label.textContent+='\n☢ '+n.pct+'% they stop a nuke';}tbox.lastChild.lastChild.firstChild.style.width=Math.max(0,o.hp/o.max*100)+'%';
+var landing=window.swGnd||window.swDeckOK||RW.gear&&RW.gear().GEAR.down;
+if(!hos()&&!PEACE&&!landing&&lockP>=1){if((ST.lockT+=dt)>2.5&&tt-ST.warned>25){ST.warned=tt;say('\ud83d\udcfb Aircraft, you are locked on our ship. Break lock now');sfx('lock')}}else ST.lockT=0};
+/* ---- your weapons on their hulls ---- */
+function struck(o,at,dmg,big){var was=o.hp;ST.hits++;if(window.swFleetHit)swFleetHit(o,9999);cvHurt(o,dmg);burst(at,big?40:8,0xffa040,big?130:60,big?1.2:.5);
+if(big){boom(at.clone().add(V((R()-.5)*30,R()*8,(R()-.5)*30)),2);for(var i=0;i<4;i++)puff(at.x+(R()-.5)*16,at.y+R()*10,at.z+(R()-.5)*16,9+R()*9,2.5,false,0,0,6)}
+if(was>0&&o.hp<=0){score+=o.kind==='carrier'?3000:1000;say(o.kind==='carrier'?'You sank the carrier! +3000':'You sank a '+o.kind+'! +1000')}}
+var hm=homing;homing=function(b,dt){var t=b.tg,going=t&&t.k==='ship'&&b.l>0;hm(b,dt);if(going&&b.l===0&&t.o.hp>0)struck(t.o,b.m.position.clone(),b.d*(t.o.kind==='carrier'?.9:1.1),true)};
+var hp=hitP;hitP=function(b){if(hos()&&live()&&b.own==='p'&&b.yours&&!b.theirs&&!b.wing&&!b.tg&&!b.nuke){var o=cvShipAt(b.m.position,b.rad);if(o){struck(o,b.m.position.clone(),b.k==='m'?b.d*1.2:b.d*.45,b.k==='m');return true}}return hp(b)};
+/* ---- shooting down what you fire at them ---- */
+function mounts(o,kind,at){return fzFind(o,kind,at)}
+function kill(b){ST.stopped++;var at=b.m.position.clone();burst(at,26,0xffd080,90,.6);puff(at.x,at.y,at.z,10,1.2,false,0,0,5);/* no big fireball right in your face when it is caught just off your wing */
+if(at.distanceTo(pl.pos)>300)boom(at,.8);
+if(b.nuke){b.nuke=false;say('They shot your nuke down!')}else say2(['Your missile was shot down','Intercepted. Fire more at once','Phalanx got your missile'][Math.floor(R()*3)]);b.tg=null;b.l=0;b.stopped=true}
+function engage(b,ships){var p=b.m.position,d=1e9;ships.forEach(function(o){d=Math.min(d,o.g.position.distanceTo(p))});var k=skill()*(b.mf||1);
+var near=ships.slice().sort(function(a,c){return a.g.position.distanceTo(p)-c.g.position.distanceTo(p)});
+/* 1: interceptor missiles: Sea Sparrow and Rolling Airframe */
+if(!b.d1&&d<1600){b.d1=true;var o=near.filter(function(s){return !(s.ic>tt)&&s.g.position.distanceTo(p)<1700})[0];if(o){o.ic=tt+(o.kind==='carrier'?1.1:2.2)*(o.hp<o.max*.35?2:1);var m=mounts(o,'ram',p)||mounts(o,'essm',p),from=m?(fzAim(o,m,p,.6),fzMuzzle(o,m)):o.g.userData.vls?fzVls(o):cvW(o,0,o.high+8,0);
+var s=new T.Sprite(thrMat(0xfff0c0,1));s.scale.setScalar(9);s.position.copy(from);s.frustumCulled=false;scene.add(s);ST.shots.push({s:s,from:from,b:b,t:0,dur:Math.max(.25,Math.min(.9,from.distanceTo(p)/2200)),hit:R()<(b.nuke?.2:.42)*k});wpsPlay('ram',from)}}
+/* 2: Phalanx guns */
+if(b.l>0&&!b.d2&&d<750){b.d2=true;var g=near.filter(function(s){return !(s.cw>tt)&&s.g.position.distanceTo(p)<850})[0];if(g){g.cw=tt+1.1*(g.hp<g.max*.35?2:1);var c=mounts(g,'ciws',p),mz=c?(fzAim(g,c,p,.6),fzMuzzle(g,c)):cvW(g,0,g.high+6,0);for(var i=0;i<3;i++)fzStream(mz,p.clone().add(V((R()-.5)*14,(R()-.5)*14,(R()-.5)*14)),.02);if(c)wpsGun(g,c);if(R()<(b.nuke?.2:.45)*k)kill(b)}}
+/* 3: chaff and decoys */
+if(b.l>0&&!b.d3&&!b.nuke&&d<520){b.d3=true;var w=near[0];if(w){for(var j=0;j<8;j++){var q=cvW(w,(R()-.5)*80,w.high+6+R()*16,(R()-.5)*w.len);burst(q,6,0xfff0b0,24,1.8,6)}if(R()<.2*k){b.tg=null;b.v.add(V((R()-.5)*1.4,.7+R()*.5,(R()-.5)*1.4).multiplyScalar(b.v.length()));say2('Decoy! Your missile took the chaff')}}}}
+function defend(dt){var ships=afloat();
+for(var i=ST.shots.length-1;i>=0;i--){var x=ST.shots[i];x.t+=dt;var u=Math.min(1,x.t/x.dur);x.s.position.lerpVectors(x.from,x.b.m.position,u);puff(x.s.position.x,x.s.position.y,x.s.position.z,2.5,.7,false,0,0,.3);if(u>=1||x.b.l<=0){scene.remove(x.s);x.s.material.dispose();ST.shots.splice(i,1);if(x.hit&&x.b.l>0&&bolts.indexOf(x.b)>=0)kill(x.b)}}
+if(!ships.length)return;bolts.forEach(function(b){if(b.own!=='p'||b.k!=='m'||b.wing||b.theirs||b.stopped||b.l<=0||!(b.yours||b.mine||b.nuke))return;var p=b.m.position;
+if(!b.seen){var mine=!!b.tg&&b.tg.k==='ship';
+/* a shot at something else, or a raid you are defending them from, is not an attack on them */
+if(!b.tg&&!CVR.on){var dir=b.v.clone().normalize(),toward=function(at,most,c){var to=at.clone().sub(p),d=to.length();return d<most&&to.divideScalar(d||1).dot(dir)>c};
+mine=!en.some(function(e){return !e.navy&&toward(e.g.position,1600,.95)})&&ships.some(function(o){return toward(aimAt(o),1600,b.nuke?.6:.97)})}
+if(!mine)return;b.seen=true;b.flew=0;var adj=0;flying().forEach(function(x){adj+=x[1]});b.mf=Math.max(.45,Math.min(1.45,1+adj/60));if(window.swFleetHit)swFleetHit(ships[0],9999)}
+/* their radar needs a moment to pick it up, so a very close shot gets through more often */
+if((b.flew+=dt)>.45)engage(b,ships)})}
+/* ---- five inch guns: air bursts where you are heading ---- */
+function flak(dt){if((ST.flakT-=dt)>0)return;ST.flakT=(.7+R()*.5)*DF().rate;var g=afloat().filter(function(o){var d=o.g.position.distanceTo(pl.pos);return d>1100&&d<2800&&fzFind(o,'gun',pl.pos)});if(!g.length)return;var o=g[Math.floor(R()*g.length)],m=fzFind(o,'gun',pl.pos);fzAim(o,m,pl.pos,.5);var mz=fzMuzzle(o,m);burst(mz,10,0xffd890,45,.25,0);wpsPlay('gun5',mz,0,3000);
+var lead=mz.distanceTo(pl.pos)/900,at=pl.pos.clone();if(pl.vel)at.addScaledVector(pl.vel,Math.min(1.5,lead));at.add(V((R()-.5)*150,(R()-.5)*90,(R()-.5)*150));
+ST.pending=ST.pending||[];ST.pending.push({at:at,t:Math.min(1.5,lead)});if(window.swShell)swShell(mz,at,Math.max(.3,Math.min(1.5,lead)))}
+function bursts(dt){var L=ST.pending;if(!L)return;for(var i=L.length-1;i>=0;i--){var f=L[i];if((f.t-=dt)>0)continue;L.splice(i,1);burst(f.at,14,0xff9030,45,.3,6);for(var k=0;k<3;k++)puff(f.at.x+(R()-.5)*12,f.at.y+(R()-.5)*12,f.at.z+(R()-.5)*12,9+R()*9,2.2,false,0,0,2);wpsPlay('flak',f.at);
+var d=f.at.distanceTo(pl.pos);if(d<55&&!dead){ST.flakHit=(ST.flakHit||0)+1;hurt(5*DF().dmg);shake=Math.max(shake,.5)}}}
+var was=null;
+var upd=update;update=function(dt){upd(dt);if(paused)return;try{
+if(pl.fwd){if(was&&dt>0&&(was.angleTo?was.angleTo(pl.fwd):Math.acos(Math.max(-1,Math.min(1,was.dot(pl.fwd)))))/dt>.55||pl.roll>0||LOOP.on)ST.jink=1.5;else ST.jink=Math.max(0,ST.jink-dt);was=pl.fwd.clone()}
+if(!live()){ST.shots.concat(ST.sam).forEach(function(x){scene.remove(x.s)});ST.shots=[];ST.sam=[];ST.pending=[];return}
+nukes(dt);if(!paused)readout();
+defend(dt);if(hos()&&!PEACE&&!dead)flak(dt);bursts(dt);
+if((ST.smoke-=dt)<=0){ST.smoke=.22;afloat().forEach(function(o){if(o.hp>o.max*.65)return;var at=cvW(o,(R()-.5)*o.half,o.high+2,-o.len*.2+(R()-.5)*o.len*.5);puff(at.x,at.y,at.z,8+R()*10,2.6,false,0,0,8);if(o.hp<o.max*.35)burst(at,4,0xff8020,18,.6)})}}catch(e){RW.err='strike: '+e.message}};
+RW.odds=odds;RW.strike=function(){return{ST:ST,ships:afloat().map(function(o){return{k:o.kind,hp:Math.round(o.hp),max:o.max,d:Math.round(o.g.position.distanceTo(pl.pos))}}),lock:TG&&TG.k,lockP:lockP,hostile:hos()}};
+})();
+
+/* ===== tracer fire: thick curving streams from the fleet's rapid-fire guns, glowing five inch shells and muzzle flashes.
+   All of it is light only: the damage still comes from the same rounds as before ===== */
+(function(){
+var MAX=LOW?440:720,pool=[],at_=0,live_=0,G_=55,mesh,posA,colA,F=[],TR={made:0,streams:0,shells:0,alive:0};
+function make(){var c=document.createElement('canvas');c.width=8;c.height=32;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,32);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.3,'rgba(120,120,120,1)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(.7,'rgba(120,120,120,1)');g.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=g;x.fillRect(0,0,8,32);
+var geo=new T.BufferGeometry(),uv=new Float32Array(MAX*12),q=[0,0,1,0,1,1,0,0,1,1,0,1];for(var i=0;i<MAX;i++){uv.set(q,i*12);pool.push({p:V(0,0,0),v:V(0,0,0),t:0,life:0,len:0,w:0,g:0,c:null})}
+posA=new T.BufferAttribute(new Float32Array(MAX*18),3);colA=new T.BufferAttribute(new Float32Array(MAX*18),3);geo.setAttribute('position',posA);geo.setAttribute('color',colA);geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map:new T.CanvasTexture(c),vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));mesh.frustumCulled=false;mesh.renderOrder=5;scene.add(mesh)}
+function add(from,vel,life,len,w,g,col){if(!mesh)make();var q=pool[at_];at_=(at_+1)%MAX;q.p.copy(from);q.v.copy(vel);q.t=0;q.life=life;q.len=len;q.w=w;q.g=g;q.c=col;TR.made++;live_++}
+var side=V(0,0,0),dir=V(0,0,0),eye=V(0,0,0),head=V(0,0,0),tail=V(0,0,0);
+function draw(dt){if(!mesh||!live_)return;var P=posA.array,C=colA.array,n=0,night=NIGHT(),bright=.7+.5*night,i;
+for(i=0;i<MAX;i++){var q=pool[i],k=i*18,j;if(q.life<=0){continue}q.t+=dt;if(q.t>=q.life){q.life=0;for(j=0;j<18;j++){P[k+j]=0;C[k+j]=0}continue}n++;
+q.v.y-=q.g*dt;q.p.addScaledVector(q.v,dt);var sp=q.v.length()||1;dir.copy(q.v).divideScalar(sp);head.copy(q.p);tail.copy(q.p).addScaledVector(dir,-Math.min(q.len,sp*q.t));
+eye.copy(cam.position).sub(q.p);var d=eye.length();side.copy(dir).cross(eye);var l=side.length()||1;/* never thinner than a few pixels */side.multiplyScalar(Math.min(Math.max(q.w,d*.0075),d*.011+.2)*.5/l);
+var fade=Math.min(1,(q.life-q.t)*4)*bright*1.25,r=q.c[0]*fade,gg=q.c[1]*fade,b=q.c[2]*fade;
+var V_=[tail.x-side.x,tail.y-side.y,tail.z-side.z,head.x-side.x,head.y-side.y,head.z-side.z,head.x+side.x,head.y+side.y,head.z+side.z,tail.x-side.x,tail.y-side.y,tail.z-side.z,head.x+side.x,head.y+side.y,head.z+side.z,tail.x+side.x,tail.y+side.y,tail.z+side.z],H_=[0,1,1,0,1,0];
+for(j=0;j<18;j++)P[k+j]=V_[j];for(j=0;j<6;j++){var h=H_[j]?1:.18;C[k+j*3]=r*h;C[k+j*3+1]=gg*h;C[k+j*3+2]=b*h}}
+live_=n;TR.alive=n;posA.needsUpdate=true;colA.needsUpdate=true}
+/* a flash of light at a muzzle or a bursting shell */
+var fTex=null,fi=0;function flashAt(p,size,dur,col){if(!fTex)fTex=glow('rgba(255,250,225,1)','rgba(255,165,60,.75)');var f=F[fi];if(!f){var s=new T.Sprite(new T.SpriteMaterial({map:fTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));scene.add(s);f=F[fi]={s:s,t:0,d:1,z:1}}fi=(fi+1)%(LOW?18:28);f.t=0;f.d=dur;f.z=size;f.s.position.copy(p);f.s.material.color.setHex(col||0xffffff);f.s.visible=true}
+function flashes(dt){var night=NIGHT();F.forEach(function(f){if(!f.s.visible)return;f.t+=dt;var k=f.t/f.d;if(k>=1){f.s.visible=false;return}f.s.scale.setScalar(f.z*(.7+.6*k)*(1+.6*night));f.s.material.opacity=1-k*k})}
+/* the ships' own anti missile fire uses the same streams */
+var RED=[1,.42,.12],HOT=[1,.66,.22],SHELL=[1,.88,.55];
+cvTracer=function(from,v){add(from,v,.75,44,1.5,30,HOT)};
+/* a five inch shell you can watch arc up to its burst */
+window.swShell=function(from,to,time){var v=to.clone().sub(from).divideScalar(time);v.y+=90*time/2;add(from,v,time,110,4,90,SHELL);TR.shells++;flashAt(from,34,.14);setTimeout(function(){flashAt(to,70,.22,0xffc080)},time*1000)};
+var aim=V(0,0,0),vel=V(0,0,0),acc=0;
+function streams(dt){if(!(CV&&RW.on&&!space&&window.swNavyHostile&&!PEACE&&!dead))return;acc+=dt;var every=LOW?.055:.042,shots_=Math.min(3,Math.floor(acc/every));if(!shots_)return;acc-=shots_*every;if(acc>every)acc=0;
+var guns=[];CV.ships.forEach(function(o,i){if(o.hp<=0||(tt+i*.83)%2.7>2.15)return;var d=o.g.position.distanceTo(pl.pos);if(d>2200)return;var all=(o.g.userData.mounts||[]).filter(function(m){return m.kind==='ciws'}).sort(function(a,b){return cvW(o,a.x,a.y,a.z).distanceToSquared(pl.pos)-cvW(o,b.x,b.y,b.z).distanceToSquared(pl.pos)});all.slice(0,2).forEach(function(m,n){guns.push({o:o,m:m,d:d+n,i:i+n*2.4})})});
+guns.sort(function(a,b){return a.d-b.d});TR.streams=guns.length;
+guns.slice(0,LOW?4:6).forEach(function(q){var o=q.o,m=q.m,i=q.i;fzAim(o,m,pl.pos,dt);var from=fzMuzzle(o,m),SP=900,tf=from.distanceTo(pl.pos)/SP;
+for(var s=0;s<shots_;s++){var u=tt+s*every;aim.copy(pl.pos);if(pl.vel)aim.addScaledVector(pl.vel,tf*.9);else if(pl.fwd)aim.addScaledVector(pl.fwd,pl.sp*tf*.9);
+/* the gunner walks the stream back and forth across you, so it snakes through the sky */
+aim.x+=Math.sin(u*2.6+i*2)*95+(R()-.5)*14;aim.y+=Math.cos(u*1.9+i)*55+(R()-.5)*10+.5*G_*tf*tf;aim.z+=Math.cos(u*2.2+i*3)*95+(R()-.5)*14;
+vel.copy(aim).sub(from).normalize().multiplyScalar(SP);add(from,vel,Math.min(3,tf*1.45+.25),62,2.2,G_,Math.floor(i)%2?RED:HOT)}
+if(R()<.55)flashAt(from,13+R()*9,.07)})}
+var upd=update;update=function(dt){upd(dt);if(paused)return;try{if(space||!RW.on){if(live_){pool.forEach(function(q){if(q.life>0)q.life=1e-6})}}streams(dt);draw(dt);flashes(dt)}catch(e){RW.err='tracer: '+e.message}};
+RW.tracer=function(){return TR};
 })();
 
 
