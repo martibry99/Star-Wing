@@ -5944,13 +5944,13 @@ var RIVAL={on:true,lvl:1,met:0,mine:0,his:0,got:0,last:'',e:null,wait:75,flee:fa
 (function(){
 try{var j=JSON.parse(localStorage.getItem('swAce')||'{}');['lvl','met','mine','his','got'].forEach(function(k){if(j[k]>=0)RIVAL[k]=j[k]});RIVAL.on=j.on!==false;RIVAL.last=j.last||'';if(RIVAL.met)RIVAL.wait=110}catch(e){}
 function save(){try{localStorage.setItem('swAce',JSON.stringify({on:RIVAL.on,lvl:RIVAL.lvl,met:RIVAL.met,mine:RIVAL.mine,his:RIVAL.his,got:RIVAL.got,last:RIVAL.last}))}catch(e){}}
-var card=document.createElement('div');card.id='aceCard';card.style.cssText='position:fixed;left:50%;top:34%;transform:translateX(-50%);width:max-content;max-width:64vw;padding:6px 12px;border-left:3px solid #ff2a3a;background:rgba(20,0,6,.62);color:#ffd5d8;font:600 12px system-ui,sans-serif;text-align:left;pointer-events:none;z-index:6;display:none';
+var card=document.createElement('div');card.id='aceCard';card.style.cssText='position:fixed;left:50%;top:20%;transform:translateX(-50%);width:max-content;max-width:49vw;padding:3px 7px;border-left:2px solid #ff2a3a;background:rgba(20,0,6,.45);color:#ffd5d8;font:600 10px/1.25 system-ui,sans-serif;text-align:left;pointer-events:none;z-index:6;display:none';
 var head=document.createElement('div');head.style.cssText='font-size:9px;letter-spacing:2px;color:#ff5a64;margin-bottom:2px';var body=document.createElement('div');card.appendChild(head);card.appendChild(body);document.body.appendChild(card);
 var mark=document.createElement('div');mark.id='aceMk';mark.style.cssText='position:fixed;left:0;top:0;transform:translate(-50%,-50%);color:#ff3b48;font:800 10px system-ui,sans-serif;letter-spacing:1px;text-align:center;text-shadow:0 0 6px #000;pointer-events:none;z-index:5;display:none;white-space:nowrap';
 var mkT=document.createElement('div'),mkB=document.createElement('div'),mkF=document.createElement('div');mkB.style.cssText='width:44px;height:3px;background:rgba(255,255,255,.2);margin:2px auto 0';mkF.style.cssText='height:3px;background:#ff3b48';mkB.appendChild(mkF);mark.appendChild(mkT);mark.appendChild(mkB);document.body.appendChild(mark);
 var cardT=0;
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function talk(t){head.textContent='◆ VEX · RIVAL ACE · LEVEL '+RIVAL.lvl;body.textContent='“'+t+'”';card.style.display='block';cardT=4.5;sfx('lock')}
+function talk(t){head.style.display='none';body.textContent='◆ VEX: “'+t+'”';card.style.display='block';cardT=3.5;sfx('lock')}
 function wing(lines,why){if(W.wm>0)radio3(lines,why)}
 function lively(){return RIVAL.on&&!PEACE&&!dead&&!hangar&&!J&&!EN&&!cine&&!DOCK&&!CMDS&&!CAVE&&!warp&&!SHOW.on}
 function dress(g){var red=BM(0xff1028),dk=BM(0x18000a);function part(mat,x,y,z,px,py,pz,rz){var m=new T.Mesh(G.box,mat);m.scale.set(x,y,z);m.position.set(px,py,pz);if(rz)m.rotation.z=rz;g.add(m)}
@@ -11011,18 +11011,18 @@ RW.bld=BL8;
    Google's rules: its tiles are never shown beside another map, its name and data credits stay on screen,
    nothing is saved from them, and the player's own ships may be drawn on top. */
 (function(){
-var LIMIT=LOW?22:16,PAR=LOW?4:7,KEEP=LOW?140:300,ASSET=2275207,CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
+var LIMIT=LOW?26:20,PAR=LOW?10:14,KEEP=LOW?140:300,ASSET=2275207,CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
 var GM={on:false,live:false,state:'off',msg:'',root:null,rootAt:0,key:'',session:'',shown:[],loaded:[],busy:0,tried:-1e9,want:[],lift:0,aligned:false,stat:{asked:0,got:0,failed:0},parts:[]};
 RW.gm=GM;
 var holder=new T.Group();holder.matrixAutoUpdate=false;holder.visible=false;scene.add(holder);
 var loader=null,token='';try{token=localStorage.getItem('swGmKey')||''}catch(e){}
 
 /* ----- the credit line: always on screen while their pictures are ----- */
-var cred=document.createElement('div');cred.id='gmCred';cred.style.cssText='position:fixed;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:calc(env(safe-area-inset-bottom,0px) + 1px);z-index:9;pointer-events:none;display:none;padding:0 74px 0 6px;font:8.5px system-ui,sans-serif;color:#fff;text-align:left;text-shadow:0 0 3px #000,0 0 3px #000;line-height:1.3';
+var cred=document.createElement('div');cred.id='gmCred';cred.style.cssText='position:fixed;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:calc(env(safe-area-inset-bottom,0px) + 15px);z-index:9;pointer-events:none;display:none;padding:0 6px;font:8.5px system-ui,sans-serif;color:#fff;text-align:left;text-shadow:0 0 3px #000,0 0 3px #000;line-height:1.3';
 var credG=document.createElement('b');credG.textContent='Google Maps';credG.setAttribute('aria-label','Google Maps');credG.style.fontSize='12px';
 var credD=document.createElement('span');cred.appendChild(credG);cred.appendChild(credD);document.body.appendChild(cred);
 function credits(){var seen={};GM.shown.forEach(function(n){(n.credit||'').split(';').forEach(function(s){s=s.trim();if(s)seen[s]=(seen[s]||0)+1})});
-var list=Object.keys(seen).sort();credD.textContent=(list.length?' · '+list.join('; '):'')+(GM.parts.length?' · '+GM.parts.join(' · '):'')+'\u2003Ships, weapons and effects: Star Wing'}
+var list=Object.keys(seen).sort();credD.textContent=(list.length?' · '+list.join('; '):'')+(GM.parts.length?' · '+GM.parts.join(' · '):'')+'\u2003Ships and effects: Star Wing'}
 
 /* ----- where their round Earth meets the game's flat one ----- */
 var frameKey='',MAT=new T.Matrix4(),RX=new T.Matrix4().makeRotationX(Math.PI/2);
@@ -11055,12 +11055,12 @@ Promise.all([where,tools()]).then(function(a){var url=a[0];GM.key=new URL(url).s
 function node(j,parent,base){var mx=parent?parent.mx:new T.Matrix4();if(j.transform)mx=mx.clone().multiply(new T.Matrix4().fromArray(j.transform));
 var b=j.boundingVolume||{},c=[0,0,0],r=1e7;
 if(b.box){var x=b.box;c=[x[0],x[1],x[2]];r=Math.hypot(Math.hypot(x[3],x[4],x[5]),Math.hypot(x[6],x[7],x[8]),Math.hypot(x[9],x[10],x[11]))}else if(b.sphere){c=b.sphere.slice(0,3);r=b.sphere[3]}
-var v=new T.Vector3(c[0],c[1],c[2]).applyMatrix4(mx),u=j.content&&(j.content.uri||j.content.url);
-var n={j:j,mx:mx,base:base,c:v,r:r,err:j.geometricError||0,url:u?address(u,base):'',isJson:!!u&&/\.json(\?|$)/.test(u),kids:null,state:0,obj:null,credit:'',used:0};return n}
+var v=new T.Vector3(c[0],c[1],c[2]).applyMatrix4(mx),ax=null;if(b.box){ax=[3,6,9].map(function(i){var e=mx.elements,x=b.box[i],y=b.box[i+1],z=b.box[i+2],a=new T.Vector3(e[0]*x+e[4]*y+e[8]*z,e[1]*x+e[5]*y+e[9]*z,e[2]*x+e[6]*y+e[10]*z),l=a.length();if(l>0)a.multiplyScalar(1/l);return{u:a,l:l}})}var u=j.content&&(j.content.uri||j.content.url);
+var n={j:j,mx:mx,base:base,c:v,r:r,ax:ax,err:j.geometricError||0,url:u?address(u,base):'',isJson:!!u&&/\.json(\?|$)/.test(u),kids:null,state:0,obj:null,credit:'',used:0};return n}
 function kids(n){if(!n.kids)n.kids=(n.j.children||[]).map(function(c){return node(c,n,n.base)});return n.kids}
 function tidy(o){o.traverse(function(m){if(!m.isMesh)return;m.geometry.dispose();var t=m.material.map;if(t){if(t.image&&t.image.close)t.image.close();t.dispose()}m.material.dispose()})}
 function fetchNode(n){n.state=1;GM.busy++;GM.stat.asked++;
-var done=function(ok){GM.busy--;n.state=ok?2:-1;n.failAt=performance.now();GM.stat[ok?'got':'failed']++};
+var done=function(ok){GM.busy--;n.state=ok?2:-1;n.failAt=performance.now();GM.stat[ok?'got':'failed']++;next()};
 if(n.isJson){json(n.url).then(function(j){n.kids=[node(j.root,n,n.url)];done(true)}).catch(function(){done(false)});return}
 var root0=GM.root;
 fetch(n.url).then(function(r){if(r.status===400||r.status===401||r.status===403){GM.rootAt=-1e9;throw new Error('expired')}if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(function(buf){
@@ -11071,12 +11071,14 @@ w.matrixAutoUpdate=false;w.matrix.copy(m.multiply(RX));w.add(g.scene);w.visible=
 g.scene.traverse(function(o){if(!o.isMesh)return;var t=o.material.map;if(t){t.encoding=T.LinearEncoding;t.needsUpdate=true}o.material.side=T.FrontSide;o.castShadow=o.receiveShadow=false});
 n.credit=(g.asset&&g.asset.copyright)||(g.parser&&g.parser.json&&g.parser.json.asset&&g.parser.json.asset.copyright)||'';
 holder.add(w);n.obj=w;GM.loaded.push(n);done(true)},function(){done(false)})}).catch(function(){done(false)})}
+function next(){while(GM.busy<PAR&&GM.want.length){var n=GM.want.shift();if(n.state===0&&GM.on)fetchNode(n)}}
 function ask(n,pri){if(n.state===-1&&performance.now()-n.failAt>8000)n.state=0;if(n.state===0){n.pri=pri;GM.want.push(n)}}
-var view=new T.Vector3(),tanY=1,tanX=1,tall=800;
+var view=new T.Vector3(),eye=new T.Vector3(),rel=new T.Vector3(),BACK=new T.Matrix4(),tanY=1,tanX=1,tall=800;
+function gap(n){rel.copy(eye).sub(n.c);if(!n.ax)return Math.max(0,rel.length()-n.r);var s=0;for(var i=0;i<3;i++){var e=Math.abs(rel.dot(n.ax[i].u))-n.ax[i].l;if(e>0)s+=e*e}return Math.sqrt(s)}
 /* can this tile be seen at all, and how far off is it */
-function seen(n){view.copy(n.c).applyMatrix4(MAT);var d=view.distanceTo(cam.position);view.applyMatrix4(cam.matrixWorldInverse);var z=-view.z,r=n.r;
-var wx=tanX*1.3,wy=tanY*1.3;if(r<2e5&&d-r>500&&(z<-r||Math.abs(view.x)>Math.max(0,z)*wx+r*Math.sqrt(1+wx*wx)||Math.abs(view.y)>Math.max(0,z)*wy+r*Math.sqrt(1+wy*wy)))return-1;
-return Math.max(1,d-r)}
+function seen(n){var d=gap(n);view.copy(n.c).applyMatrix4(MAT);view.applyMatrix4(cam.matrixWorldInverse);var z=-view.z,r=n.r;
+var wx=tanX*1.3,wy=tanY*1.3;if(r<2e5&&d>350&&(z<-r||Math.abs(view.x)>Math.max(0,z)*wx+r*Math.sqrt(1+wx*wx)||Math.abs(view.y)>Math.max(0,z)*wy+r*Math.sqrt(1+wy*wy)))return-1;
+return Math.max(1,d)}
 /* true when this patch of the world is fully covered by what was put in the list */
 function pick(n,list){var d=seen(n);if(d<0)return true;n.used=performance.now();
 var sse=n.err*tall/(d*2*tanY),mesh=n.url&&!n.isJson;
@@ -11092,9 +11094,9 @@ function prune(){if(GM.loaded.length<=KEEP)return;var now=performance.now();GM.l
 while(GM.loaded.length>KEEP){var n=GM.loaded[GM.loaded.length-1];if(now-n.used<3000||GM.shown.indexOf(n)>=0)break;GM.loaded.pop();holder.remove(n.obj);tidy(n.obj);n.obj=null;n.state=0}}
 function drop(){GM.loaded.forEach(function(n){holder.remove(n.obj);tidy(n.obj)});GM.loaded=[];GM.shown=[];GM.want=[];GM.root=null}
 function choose(){tanY=Math.tan(cam.fov*D2R/2);tanX=tanY*(cam.aspect||1);tall=innerHeight||800;cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-GM.want=[];var list=[];pick(GM.root,list);
+eye.copy(cam.position).applyMatrix4(BACK.copy(MAT).invert());GM.want=[];var list=[];pick(GM.root,list);
 GM.shown.forEach(function(n){if(n.obj)n.obj.visible=false});GM.shown=list;list.forEach(function(n){n.obj.visible=true});
-GM.want.sort(function(a,b){return b.pri-a.pri});for(var i=0;i<GM.want.length&&GM.busy<PAR;i++)fetchNode(GM.want[i]);
+GM.want.sort(function(a,b){return b.pri-a.pri});next();
 prune()}
 
 /* ----- their ground and the game's ground must meet, or ships would float or sink ----- */
@@ -11132,7 +11134,7 @@ if(use&&GM.state==='on'&&GM.root){place();holder.visible=true;if((tickG=(tickG+1
 if((alignT-=dt)<=0){alignT=1;try{align()}catch(e){}credits()}}
 else holder.visible=false;
 var live=use&&GM.state==='on'&&(GM.shown.length>0||GM.live&&GM.loaded.length>0);
-if(live!==GM.live){GM.live=live;cred.style.display=live?'block':'none';hudEl.style.bottom='calc(env(safe-area-inset-bottom,0px) + '+(live?42:2)+'px)';if(live)credits()}};
+if(live!==GM.live){GM.live=live;cred.style.display=live?'block':'none';hudEl.style.bottom='calc(env(safe-area-inset-bottom,0px) + '+(live?58:2)+'px)';if(live)credits()}};
 var tickG=0;
 var oInfo=info;info=function(){oInfo();if(GM.live)hudEl.textContent=hudEl.textContent.split('\n')[0]};
 
