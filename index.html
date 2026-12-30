@@ -11007,6 +11007,161 @@ var blCell=buildCell;buildCell=function(o,c,lod){c.got=99;BL8.far=lod<2;blCell(o
 var blCity=city;city=function(){blCity();if(++BL8.n%15)return;for(var q=0;q<near.length;q++){var o=near[q].o;for(var k=0;k<o.cells.length;k++){var c=o.cells[k];if(!c.mesh||c.lod!==2||c.got>=16||c.dirty||!c.b.length)continue;var B=c.b[c.b.length>>1],was=B.shotZ;blShot(B);var now=B.shotZ;B.shotZ=was;if(now>c.got&&now<99){c.dirty=true;return}}}};
 RW.bld=BL8;
 
+/* ----- Google view: Google's photographed 3D cities, to look at and fly through. A switch; nothing of theirs can be broken. -----
+   Google's rules: its tiles are never shown beside another map, its name and data credits stay on screen,
+   nothing is saved from them, and the player's own ships may be drawn on top. */
+(function(){
+var LIMIT=LOW?22:16,PAR=LOW?4:7,KEEP=LOW?140:300,ASSET=2275207,CDN='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
+var GM={on:false,live:false,state:'off',msg:'',root:null,rootAt:0,key:'',session:'',shown:[],loaded:[],busy:0,tried:-1e9,want:[],lift:0,aligned:false,stat:{asked:0,got:0,failed:0},parts:[]};
+RW.gm=GM;
+var holder=new T.Group();holder.matrixAutoUpdate=false;holder.visible=false;scene.add(holder);
+var loader=null,token='';try{token=localStorage.getItem('swGmKey')||''}catch(e){}
+
+/* ----- the credit line: always on screen while their pictures are ----- */
+var cred=document.createElement('div');cred.id='gmCred';cred.style.cssText='position:fixed;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:calc(env(safe-area-inset-bottom,0px) + 1px);z-index:9;pointer-events:none;display:none;padding:0 6px;font:10px system-ui,sans-serif;color:#fff;text-align:left;text-shadow:0 0 3px #000,0 0 3px #000;line-height:1.3';
+var credG=document.createElement('b');credG.textContent='Google Maps';credG.setAttribute('aria-label','Google Maps');credG.style.fontSize='13px';
+var credD=document.createElement('span');cred.appendChild(credG);cred.appendChild(credD);document.body.appendChild(cred);
+function credits(){var seen={};GM.shown.forEach(function(n){(n.credit||'').split(';').forEach(function(s){s=s.trim();if(s)seen[s]=(seen[s]||0)+1})});
+var list=Object.keys(seen).sort();credD.textContent=(list.length?' · '+list.join('; '):'')+(GM.parts.length?' · '+GM.parts.join(' · '):'')+'\u2003Ships, weapons and effects: Star Wing'}
+
+/* ----- where their round Earth meets the game's flat one ----- */
+var frameKey='',MAT=new T.Matrix4(),RX=new T.Matrix4().makeRotationX(Math.PI/2);
+function ecef(lat,lon,h){var a=6378137,e2=.00669437999014,p=lat*D2R,l=lon*D2R,s=Math.sin(p),N=a/Math.sqrt(1-e2*s*s);return[(N+h)*Math.cos(p)*Math.cos(l),(N+h)*Math.cos(p)*Math.sin(l),(N*(1-e2)+h)*s]}
+function frameMatrix(lat,lon,h){var p=lat*D2R,l=lon*D2R,sp=Math.sin(p),cp=Math.cos(p),sl=Math.sin(l),cl=Math.cos(l),O=ecef(lat,lon,h),E=[-sl,cl,0],U=[cp*cl,cp*sl,sp],N=[-sp*cl,-sp*sl,cp],d=function(a){return a[0]*O[0]+a[1]*O[1]+a[2]*O[2]};
+return new T.Matrix4().set(-E[0],-E[1],-E[2],d(E),U[0],U[1],U[2],-d(U),N[0],N[1],N[2],-d(N),0,0,0,1)}
+GM.frameMatrix=frameMatrix;GM.ecef=ecef;
+function place(){var k=RW.A.lat+'|'+RW.A.lon+'|'+RW.base;if(k!==frameKey){frameKey=k;GM.lift=0;GM.aligned=false}
+MAT.copy(frameMatrix(RW.A.lat,RW.A.lon,RW.base));MAT.elements[13]+=GM.lift;holder.matrix.copy(MAT);holder.matrixWorldNeedsUpdate=true}
+
+/* ----- asking for tiles ----- */
+function address(uri,base){var u=new URL(uri,base),s=u.searchParams.get('session');if(s)GM.session=s;else if(GM.session)u.searchParams.set('session',GM.session);if(GM.key)u.searchParams.set('key',GM.key);return u.href}
+function script(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error('could not load the 3D reader'))};document.head.appendChild(s)})}
+function tools(){if(loader)return Promise.resolve();
+return(T.GLTFLoader?Promise.resolve():script(CDN+'loaders/GLTFLoader.js')).then(function(){return T.DRACOLoader?null:script(CDN+'loaders/DRACOLoader.js')}).then(function(){
+var d=new T.DRACOLoader();d.setDecoderPath(CDN+'libs/draco/gltf/');loader=new T.GLTFLoader();loader.setDRACOLoader(d)})}
+function fail(msg){GM.state='error';GM.msg=msg;GM.on=false;if(GM.paint)GM.paint();say('Google view could not start: '+msg)}
+function json(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status===401||r.status===403?'the key was not accepted ('+r.status+')':r.status===429?'the free limit is used up for now':'error '+r.status);return r.json()})}
+function start(){if(GM.root&&performance.now()-GM.rootAt<10800000){GM.state='on';return}
+if(performance.now()-GM.tried<120000)return;GM.tried=performance.now();
+GM.state='loading';GM.msg='';drop();GM.session='';GM.key='';GM.parts=[];
+var where=/^AIza/.test(token)?Promise.resolve('https://tile.googleapis.com/v1/3dtiles/root.json?key='+encodeURIComponent(token)):
+json('https://api.cesium.com/v1/assets/'+ASSET+'/endpoint?access_token='+encodeURIComponent(token)).then(function(j){
+var url=(j.options&&j.options.url)||j.url;if(!url)throw new Error('add "Google Photorealistic 3D Tiles" to your Cesium assets');
+var said=(j.attributions||[]).map(function(a){var d=new DOMParser().parseFromString(a.html||'','text/html'),img=d.querySelector('img');return((d.body.textContent||'').trim()||(img&&img.alt)||'')});
+GM.parts=said.filter(function(s){return s&&!/google/i.test(s)});if(!GM.parts.some(function(s){return/cesium/i.test(s)}))GM.parts.push('Cesium ion');return url});
+Promise.all([where,tools()]).then(function(a){var url=a[0];GM.key=new URL(url).searchParams.get('key')||'';return json(url).then(function(j){GM.root=node(j.root,null,url);GM.rootAt=performance.now();GM.state='on'})}).catch(function(e){fail(e.message||String(e))})}
+
+/* ----- the tree of tiles ----- */
+function node(j,parent,base){var mx=parent?parent.mx:new T.Matrix4();if(j.transform)mx=mx.clone().multiply(new T.Matrix4().fromArray(j.transform));
+var b=j.boundingVolume||{},c=[0,0,0],r=1e7;
+if(b.box){var x=b.box;c=[x[0],x[1],x[2]];r=Math.hypot(Math.hypot(x[3],x[4],x[5]),Math.hypot(x[6],x[7],x[8]),Math.hypot(x[9],x[10],x[11]))}else if(b.sphere){c=b.sphere.slice(0,3);r=b.sphere[3]}
+var v=new T.Vector3(c[0],c[1],c[2]).applyMatrix4(mx),u=j.content&&(j.content.uri||j.content.url);
+var n={j:j,mx:mx,base:base,c:v,r:r,err:j.geometricError||0,url:u?address(u,base):'',isJson:!!u&&/\.json(\?|$)/.test(u),kids:null,state:0,obj:null,credit:'',used:0};return n}
+function kids(n){if(!n.kids)n.kids=(n.j.children||[]).map(function(c){return node(c,n,n.base)});return n.kids}
+function tidy(o){o.traverse(function(m){if(!m.isMesh)return;m.geometry.dispose();var t=m.material.map;if(t){if(t.image&&t.image.close)t.image.close();t.dispose()}m.material.dispose()})}
+function fetchNode(n){n.state=1;GM.busy++;GM.stat.asked++;
+var done=function(ok){GM.busy--;n.state=ok?2:-1;n.failAt=performance.now();GM.stat[ok?'got':'failed']++};
+if(n.isJson){json(n.url).then(function(j){n.kids=[node(j.root,n,n.url)];done(true)}).catch(function(){done(false)});return}
+var root0=GM.root;
+fetch(n.url).then(function(r){if(r.status===400||r.status===401||r.status===403){GM.rootAt=-1e9;throw new Error('expired')}if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(function(buf){
+loader.parse(buf,'',function(g){if(root0!==GM.root){tidy(g.scene);done(false);return}
+var w=new T.Group(),m=n.mx.clone(),ext=g.parser&&g.parser.json&&g.parser.json.extensions;
+if(ext&&ext.CESIUM_RTC){var q=ext.CESIUM_RTC.center;m.multiply(new T.Matrix4().makeTranslation(q[0],q[1],q[2]))}
+w.matrixAutoUpdate=false;w.matrix.copy(m.multiply(RX));w.add(g.scene);w.visible=false;
+g.scene.traverse(function(o){if(!o.isMesh)return;var t=o.material.map;if(t){t.encoding=T.LinearEncoding;t.needsUpdate=true}o.material.side=T.FrontSide;o.castShadow=o.receiveShadow=false});
+n.credit=(g.asset&&g.asset.copyright)||(g.parser&&g.parser.json&&g.parser.json.asset&&g.parser.json.asset.copyright)||'';
+holder.add(w);n.obj=w;GM.loaded.push(n);done(true)},function(){done(false)})}).catch(function(){done(false)})}
+function ask(n,pri){if(n.state===-1&&performance.now()-n.failAt>8000)n.state=0;if(n.state===0){n.pri=pri;GM.want.push(n)}}
+var view=new T.Vector3(),tanY=1,tanX=1,tall=800;
+/* can this tile be seen at all, and how far off is it */
+function seen(n){view.copy(n.c).applyMatrix4(MAT);var d=view.distanceTo(cam.position);view.applyMatrix4(cam.matrixWorldInverse);var z=-view.z,r=n.r;
+if(r<2e5&&(z<-r||Math.abs(view.x)>Math.max(0,z)*tanX+r*Math.sqrt(1+tanX*tanX)||Math.abs(view.y)>Math.max(0,z)*tanY+r*Math.sqrt(1+tanY*tanY)))return-1;
+return Math.max(1,d-r)}
+/* true when this patch of the world is fully covered by what was put in the list */
+function pick(n,list){var d=seen(n);if(d<0)return true;n.used=performance.now();
+var sse=n.err*tall/(d*2*tanY),mesh=n.url&&!n.isJson;
+if(n.isJson&&n.state!==2){ask(n,sse);return false}
+var ks=kids(n),deeper=ks.length&&(sse>LIMIT||!mesh);
+if(deeper){var sub=[],all=true;for(var i=0;i<ks.length;i++)if(!pick(ks[i],sub))all=false;
+if(all||!mesh){Array.prototype.push.apply(list,sub);return all}
+if(n.state===2){list.push(n);return true}ask(n,sse*.5);Array.prototype.push.apply(list,sub);return false}
+if(!mesh)return true;
+if(n.state===2){list.push(n);return true}ask(n,sse);return false}
+function prune(){if(GM.loaded.length<=KEEP)return;var now=performance.now();GM.loaded.sort(function(a,b){return b.used-a.used});
+while(GM.loaded.length>KEEP){var n=GM.loaded[GM.loaded.length-1];if(now-n.used<3000||GM.shown.indexOf(n)>=0)break;GM.loaded.pop();holder.remove(n.obj);tidy(n.obj);n.obj=null;n.state=0}}
+function drop(){GM.loaded.forEach(function(n){holder.remove(n.obj);tidy(n.obj)});GM.loaded=[];GM.shown=[];GM.want=[];GM.root=null}
+function choose(){tanY=Math.tan(cam.fov*D2R/2);tanX=tanY*(cam.aspect||1);tall=innerHeight||800;cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+GM.want=[];var list=[];pick(GM.root,list);
+GM.shown.forEach(function(n){if(n.obj)n.obj.visible=false});GM.shown=list;list.forEach(function(n){n.obj.visible=true});
+GM.want.sort(function(a,b){return b.pri-a.pri});for(var i=0;i<GM.want.length&&GM.busy<PAR;i++)fetchNode(GM.want[i]);
+prune()}
+
+/* ----- their ground and the game's ground must meet, or ships would float or sink ----- */
+var ray=null,DOWN=new T.Vector3(0,-1,0),alignT=0;
+function align(){if(!T.Raycaster||!GM.shown.length)return;ray=ray||new T.Raycaster();var fine=GM.shown.filter(function(n){return n.err<60&&n.obj});if(!fine.length)return;
+var meshes=[];holder.updateMatrixWorld(true);fine.forEach(function(n){n.obj.traverse(function(o){if(o.isMesh)meshes.push(o)})});
+var diffs=[];for(var i=0;i<9;i++){var a=i*.785,d=i?70:0,x=pl.pos.x+Math.cos(a)*d,z=pl.pos.z+Math.sin(a)*d;ray.set(new T.Vector3(x,9000,z),DOWN);var hit=ray.intersectObjects(meshes,false)[0];
+if(hit)diffs.push(hit.point.y-Math.max(gh(x,z),-RW.base))}
+if(diffs.length<3)return;diffs.sort(function(a,b){return a-b});var off=diffs[diffs.length>>2];if(Math.abs(off)>200)return;
+GM.lift-=off*(GM.aligned?.2:1);GM.aligned=true}
+
+/* ----- while their world is on screen, the game's own map is put away ----- */
+function layers(){var L=[];NODES.forEach(function(n){if(n.mesh)L.push(n.mesh)});VT.forEach(function(o){if(!o)return;o.cells.forEach(function(c){if(c.mesh)L.push(c.mesh)});if(o.lines)L.push(o.lines.g);if(o.trees)L.push(o.trees)});
+tags.forEach(function(s){L.push(s)});L.push(rubble,cm,carM,manM,lights,FL.group);apList.forEach(function(p){if(p.g)L.push(p.g)});
+for(var id in SKY.list){var q=SKY.list[id];if(q.apt&&q.g)L.push(q.g)}
+if(OCN.mesh)L.push(OCN.mesh);if(typeof CV!=='undefined'&&CV&&CV.sea)L.push(CV.sea);
+falls.forEach(function(F){F.pieces.forEach(function(P){if(P.g)L.push(P.g)})});return L}
+var oRender=ren.render.bind(ren);
+ren.render=function(s,c){if(!GM.live||s!==scene){oRender(s,c);return}var L=layers(),was=[],i;
+for(i=0;i<L.length;i++){was[i]=L[i].visible;L[i].visible=false}
+try{oRender(s,c)}finally{for(i=0;i<L.length;i++)L[i].visible=was[i]}};
+
+/* ----- nothing can be broken while it is on ----- */
+function sealed(){return GM.on&&RW.on}
+var oDamage=RW.damage;RW.damage=function(x,y,z,d,dir){return sealed()?false:oDamage(x,y,z,d,dir)};
+var oBlast=RW.blast;RW.blast=function(x,z,r,loud){return sealed()?0:oBlast(x,z,r,loud)};
+var nb=nukeBoom;nukeBoom=function(p){if(!sealed()||space){nb(p);return}
+var all=JSON.stringify(GZ.all),cr=CR.slice(),here=GZ.here.slice();nb(p);GZ.all=JSON.parse(all);CR=cr;GZ.here=here;GZ.job=0;scarSave();scarRedraw()};
+
+/* ----- every frame ----- */
+var upd=update;update=function(dt){upd(dt);
+var use=GM.on&&RW.on&&!space;
+if(use&&GM.state!=='loading'&&(!GM.root||performance.now()-GM.rootAt>10800000))start();
+if(use&&GM.state==='on'&&GM.root){place();holder.visible=true;if((tickG=(tickG+1)%4)===0){choose();var night=Math.min(1,Math.max(0,(NF-.35)/.5));GM.shown.forEach(function(n){n.obj.traverse(function(o){if(o.isMesh)o.material.color.setRGB(1-.74*night,1-.73*night,1-.66*night)})})}
+if((alignT-=dt)<=0){alignT=1;try{align()}catch(e){}credits()}}
+else holder.visible=false;
+var live=use&&GM.state==='on'&&(GM.shown.length>0||GM.live&&GM.loaded.length>0);
+if(live!==GM.live){GM.live=live;cred.style.display=live?'block':'none';hudEl.style.bottom='calc(env(safe-area-inset-bottom,0px) + '+(live?30:2)+'px)';if(live)credits()}};
+var tickG=0;
+var oInfo=info;info=function(){oInfo();if(GM.live)hudEl.textContent=hudEl.textContent.split('\n')[0]};
+
+/* ----- the switch, and the one-time box for the key ----- */
+var box=document.createElement('div');box.id='gmBox';box.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(3,9,18,.96);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 24px;color:#dcecff;font:14px system-ui,sans-serif';
+box.innerHTML='<form style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px"><b style="font-size:18px">Google view</b><span>Paste your Cesium ion access token once. It is saved only on this device. Your ships still fly and fight, but the buildings and ground cannot be broken.</span><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste token here" style="font-size:16px;padding:10px;border-radius:10px;border:1px solid #5ff8;background:#061426;color:#fff"><button type="submit">Turn on</button><button type="button" data-a="forget">Forget my token</button><button type="button" data-a="shut">Cancel</button></form>';
+document.body.appendChild(box);
+var form=box.querySelector('form'),field=box.querySelector('input'),held=false;
+[].forEach.call(box.querySelectorAll('button'),function(b){b.style.cssText='font:600 14px system-ui,sans-serif;padding:11px;border-radius:10px;border:1px solid #5ff6;background:#0a2036;color:#dff'});
+function shut(){box.style.display='none';field.blur();paused=held}
+['keydown','keyup','keypress'].forEach(function(t){field.addEventListener(t,function(e){e.stopPropagation()})});
+form.addEventListener('submit',function(e){e.preventDefault();var v=field.value.trim();if(!v){say('Paste your token first');return}
+if(v!==token){drop();GM.rootAt=-1e9}GM.tried=-1e9;token=v;try{localStorage.setItem('swGmKey',v)}catch(x){}shut();set(true)});
+box.querySelector('[data-a=forget]').addEventListener('click',function(){token='';field.value='';try{localStorage.removeItem('swGmKey')}catch(x){}set(false);drop();say('Token removed from this device')});
+box.querySelector('[data-a=shut]').addEventListener('click',shut);
+function keyBox(){field.value=token;held=paused;paused=true;box.style.display='flex'}
+function set(on){if(on&&!token){keyBox();return}GM.on=on;GM.msg='';if(!on){GM.state='off';holder.visible=false;GM.live=false;cred.style.display='none';hudEl.style.bottom='calc(env(safe-area-inset-bottom,0px) + 2px)'}
+else{if(GM.state!=='loading')GM.state=GM.root?'on':'off';say(RW.on&&!space?'Google view on':'Google view on. It appears when you are flying over Earth.')}label()}
+RW.gmSet=set;RW.gmKey=keyBox;
+function label(){return GM.on?'ON':'OFF'}
+setTimeout(function(){var place0=panel.querySelector('#rwShut'),pb=document.createElement('button');pb.type='button';pb.id='gmBtn';
+function paint(){pb.textContent='\ud83d\uddfa Google view: '+(GM.on?'ON (tap for the breakable world)':'OFF (tap to see Google\u2019s cities)')}
+var oSet=set;set=function(on){oSet(on);paint()};RW.gmSet=set;GM.paint=paint;
+pb.addEventListener('click',function(){closePanel();paused=false;set(!GM.on)});paint();
+place0.parentNode.insertBefore(pb,place0);
+var kb=document.createElement('button');kb.type='button';kb.textContent='Google view token';kb.addEventListener('click',function(){closePanel();paused=false;keyBox()});place0.parentNode.insertBefore(kb,place0);
+var oDraw=setDraw;setDraw=function(){oDraw();var at=pzList.children[1];setRow('\ud83d\uddfa','Google view',label(),function(){if(!GM.on&&!token){keyBox();return}set(!GM.on);setDraw()});pzList.insertBefore(pzList.lastChild,at)};
+},0);
+})();
+
 
 /* ----- fly anywhere ----- */
 var SPOTS=[['St. George',37.1083,-113.5836],['Salt Lake City',40.7659,-111.8910],['Zion',37.2306,-112.9690],['Grand Canyon',36.0600,-112.1150],['New York',40.7484,-73.9857],['San Francisco',37.7955,-122.4020],['San Antonio',29.4241,-98.4936],['Las Vegas',36.1147,-115.1728],['Tokyo',35.6595,139.7005],['London',51.5007,-.1246],['Paris',48.8584,2.2945],['Dubai',25.1972,55.2744],['Rio',-22.9519,-43.2105],['Mount Fuji',35.3606,138.7274],['Everest',27.9881,86.9250]];
