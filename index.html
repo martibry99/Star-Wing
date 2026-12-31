@@ -1051,7 +1051,7 @@ for(var i=0;i<16;i++){var turn=(i%2?1:-1)*Math.ceil(i/2)*.3927,a=pl.yaw+turn,sn=
 if(tt-lastWall>.7){lastWall=tt;hurt(Math.min(28,8+pl.sp*.045));say('CANYON WALL!');shake=Math.max(shake,2);boom(pl.pos,.35)}burst(pl.pos,14,0xccaa88,120,.6);
 pl.yaw=Math.atan2(Math.sin(best),Math.cos(best));pl.pitch=-.5;rr=0;ysm=psm=0;pl.vel=null;pl.sp=Math.max(130,pl.sp*.6);
 pl.pos.x+=Math.sin(best)*8;pl.pos.z+=Math.cos(best)*8;pl.pos.y=Math.max(pl.pos.y+16,H(pl.pos.x,pl.pos.z)+22)}
-var eye=document.createElement('div');eye.style.cssText='position:fixed;left:50%;top:27%;transform:translateX(-50%);font:bold 12px system-ui,sans-serif;text-shadow:0 0 5px #000;pointer-events:none;white-space:nowrap;display:none';document.body.appendChild(eye);
+var eye=document.createElement('div');eye.id='swEye';eye.style.cssText='position:fixed;left:50%;top:27%;transform:translateX(-50%);font:bold 12px system-ui,sans-serif;text-shadow:0 0 5px #000;pointer-events:none;white-space:nowrap;display:none';document.body.appendChild(eye);
 function updHide(dt){var on=!space&&!CAVE&&!dead&&!hangar&&!EN&&!AS.on;if(!space&&(trlT-=dt)<=0){trlT=.1;TRL.push(pl.pos.clone());if(TRL.length>30)TRL.shift()}if(space)TRL.length=0;
 var n=0,near2=0;if(on&&!PEACE)en.forEach(function(e){if(e.g.position.distanceTo(pl.pos)<2600||e.blind){near2++;if(!(e.blind>.6))n++}});
 eye.style.display=on&&near2&&!PEACE?'block':'none';eye.style.color=n?'#ff6a5a':'#7dffb0';eye.textContent=n?'◉ '+n+' HAVE YOU IN SIGHT':'✓ HIDDEN · stay low';
@@ -8399,7 +8399,7 @@ cvBox(P,C,.3,.3,3,6.9*s,0,-3.4,[.8,.8,.82]);cvBox(P,C,.8,.8,.5,.65*s,0,-8.1,[.04
 cvPush(P,C,[-.55,.7,5.6],[0,1.55,4],[.55,.7,5.6],k);cvPush(P,C,[-.55,.7,5.6],[-.75,.95,2.4],[0,1.55,4],k);cvPush(P,C,[.55,.7,5.6],[0,1.55,4],[.75,.95,2.4],k);cvPush(P,C,[-.75,.95,2.4],[.75,.95,2.4],[0,1.55,4],k);
 return cvTex.jet=cvGeo(P,C)}
 function cvJetMesh(){var g=new T.Group(),m=new T.Mesh(cvJetGeo(),cvMat().hull);g.add(m);g.scale.setScalar(1.25);
-var burn=new T.Sprite(new T.SpriteMaterial({map:cvTex.fire||(cvTex.fire=glow('rgba(255,240,200,1)','rgba(255,140,40,.8)')),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));burn.position.set(0,0,-9);burn.scale.setScalar(4);burn.visible=false;g.add(burn);g.userData.burn=burn;return g}
+var burn=new T.Sprite(new T.SpriteMaterial({map:cvTex.fire||(cvTex.fire=glow('rgba(255,240,200,1)','rgba(255,140,40,.8)')),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));burn.position.set(0,0,-9);burn.scale.setScalar(4);burn.visible=false;g.add(burn);g.userData.burn=burn;return joDress(g)}
 function cvAwacsModel(){var P=[],C=[],g=new T.Group(),M=cvMat();cvBox(P,C,2.6,2.8,17,0,0,0,cvLt);cvBox(P,C,1.6,1.8,3,0,0,9.6,cvLt);cvBox(P,C,25,.45,3.4,0,1.8,.5,cvLt);[-5,5].forEach(function(x){cvBox(P,C,1.6,1.6,5,x,1,1.4,cvGrey);cvBox(P,C,.2,4.4,.4,x,1,4.1,cvDk)});cvBox(P,C,9,.35,2,0,.6,-8,cvLt);[-4,-1.5,1.5,4].forEach(function(x){cvBox(P,C,.3,2.6,2,x,1.6,-8,cvGrey)});cvBox(P,C,.6,3,1.4,0,3,-1.5,cvGrey);
 g.add(new T.Mesh(cvGeo(P,C),M.hull));var d=new T.Mesh(new T.CylinderGeometry(5.6,5.6,1,18),new T.MeshLambertMaterial({color:0xd8dadc,emissive:0x202224}));d.position.set(0,4.8,-1.5);g.add(d);var st=new T.Mesh(new T.BoxGeometry(10.6,1.05,1.1),M.dark);st.position.copy(d.position);st.position.y+=.05;g.add(st);g.userData.spin=st;g.userData.lights=cvLights(g,[[12.6,1.8,.5,[1,.1,.1]],[-12.6,1.8,.5,[.1,1,.3]],[0,5.6,-1.5,[1,.3,.2]]],3.5);g.scale.setScalar(1.3);return g}
 function cvHeloModel(){var P=[],C=[],g=new T.Group(),M=cvMat();cvBox(P,C,2.6,2.6,7,0,0,1,cvGrey);cvBox(P,C,2.2,1.6,2,0,-.2,5.2,cvGl);cvBox(P,C,.8,.9,7,0,.5,-6,cvGrey);cvBox(P,C,.2,3,1.4,0,1.8,-9.4,cvGrey);g.add(new T.Mesh(cvGeo(P,C),M.hull));
@@ -8571,6 +8571,123 @@ var cvBk=RW.ruinsBack;RW.ruinsBack=function(){var bk=load('swSunkBk')||{};for(va
 function cvVisit(s){RW.go(s[2]-.006,s[3],'the carrier off '+s[1]);cvDrop();cvMake(s[0],'Carrier group off '+s[1],s[2],s[3]);cvT=2}
 RW.cvState=function(){return{CV:CV,DECK:DECK,CVR:CVR,sunk:cvSunk,shots:cvShots,vamps:cvVamps}};
 RW.carrierButtons=function(add){if(CV&&CV.cv.hp>0)add('⚔ Start an attack on this fleet',function(){setTimeout(function(){cvAttack(true)},50)});add('⚓ Visit the carrier off San Diego',function(){cvVisit(CV_SPOTS[0])});add('⚓ Visit the carrier off Hawaii',function(){cvVisit(CV_SPOTS[1])});add('⚓ Call a carrier group to this water',function(){setTimeout(cvCall,50)})};
+/* ----- the fighter jets: gear, afterburners and lights, catapult shots, the carrier landing pattern, and how they fight ----- */
+var JO={ready:false,n:{launch:0,trap:0,bolter:0,scramble:0,decoy:0}};
+function joLib(){if(JO.ready)return;JO.ready=true;
+JO.strut=new T.CylinderGeometry(.13,.16,1,8);JO.wheel=new T.CylinderGeometry(.42,.42,.34,14);JO.small=new T.CylinderGeometry(.32,.32,.26,12);JO.door=new T.BoxGeometry(.08,.5,1.1);JO.hook=new T.BoxGeometry(.14,.14,2.6);
+JO.cone=new T.CylinderGeometry(.04,.5,1,10,1,true);JO.cone.rotateX(-Math.PI/2);JO.cone.translate(0,0,-.5);
+JO.metal=new T.MeshLambertMaterial({color:0xc8ccd2,emissive:0x2a2d30});JO.tyre=new T.MeshLambertMaterial({color:0x17181a,emissive:0x060606});
+var add=function(c,o){return new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})};
+JO.out=add(0xff7a28,.55);JO.core=add(0xbfd8ff,.8);
+JO.red=glow('rgba(255,255,255,1)','rgba(255,50,40,.75)');JO.green=glow('rgba(255,255,255,1)','rgba(60,255,110,.75)');JO.white=glow('rgba(255,255,255,1)','rgba(230,240,255,.7)')}
+function joDress(g){joLib();var fx={gear:0,ab:0,legs:[],flames:[],strobe:null};
+function leg(x,z,w,fold){var p=new T.Group();p.position.set(x,-.45,z);var s=new T.Mesh(JO.strut,JO.metal);s.scale.y=fold?.86:.9;s.position.y=-.45;p.add(s);var wh=new T.Mesh(w,JO.tyre);wh.rotation.z=Math.PI/2;wh.position.y=w===JO.wheel?-.85:-.95;p.add(wh);var d=new T.Mesh(JO.door,JO.metal);d.position.set(x<0?-.36:.36,-.3,0);p.add(d);p.visible=false;g.add(p);fx.legs.push(p)}
+leg(-1.55,-2.4,JO.wheel);leg(1.55,-2.4,JO.wheel);leg(0,4.6,JO.small,true);
+var hk=new T.Group();hk.position.set(0,-.45,-5.6);var h=new T.Mesh(JO.hook,JO.tyre);h.position.z=-1.3;hk.add(h);hk.visible=false;g.add(hk);fx.hook=hk;
+[-.66,.66].forEach(function(x){var o=new T.Mesh(JO.cone,JO.out),c=new T.Mesh(JO.cone,JO.core);o.position.set(x,0,-8.35);c.position.set(x,0,-8.3);c.scale.set(.55,.55,1);o.visible=c.visible=false;g.add(o);g.add(c);fx.flames.push([o,c])});
+var lamp=function(t,x,y,z,s){var l=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));l.position.set(x,y,z);l.scale.setScalar(s);g.add(l);return l};
+lamp(JO.red,6.95,0,-3.5,1.1);lamp(JO.green,-6.95,0,-3.5,1.1);fx.strobe=lamp(JO.white,0,3.9,-8.4,1.5);
+g.userData.fx=fx;return g}
+/* k = 1 wheels down, 0 tucked away, in between while they are moving */
+function joGear(m,k){var f=m.userData.fx;if(!f||f.gear===k)return;f.gear=k;f.legs.forEach(function(p){p.visible=k>.04;p.rotation.x=-(1-k)*1.5})}
+function joHook(m,v){var f=m.userData.fx;if(f){f.hook.visible=v;f.hook.rotation.x=v?-.42:0}}
+/* k = 0 off, 1 full burner; call it every frame so the flame flickers */
+function joAB(m,k){var f=m.userData.fx;if(!f)return;f.ab=k;var on=k>.03;for(var i=0;i<f.flames.length;i++){var o=f.flames[i][0],c=f.flames[i][1];o.visible=c.visible=on;if(on){var l=(3.4+4.6*k)*(.85+R()*.3);o.scale.set(.75+.25*k,.75+.25*k,l);c.scale.set(.5,.5,l*.5)}}
+var b=m.userData.burn;if(b){b.visible=k>.55;if(b.visible)b.scale.setScalar(2.6+R()*1.2)}
+if(f.strobe)f.strobe.visible=(tt*1.3+f.gear*.3)%1<.09}
+/* ---- paths: a smooth line through a few points, flown at the speeds written on them: [x,y,z,speed,gear] ---- */
+function joSpline(P){var n=P.length,t=[0],i,k,a,out=[];for(i=1;i<n;i++)t.push(t[i-1]+Math.sqrt(Math.max(1,Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2]))));
+var tan=P.map(function(p,i){var a0=Math.max(0,i-1),a1=Math.min(n-1,i+1),d=t[a1]-t[a0]||1;return[(P[a1][0]-P[a0][0])/d,(P[a1][1]-P[a0][1])/d,(P[a1][2]-P[a0][2])/d]});
+var L=0,prev=null;for(i=0;i<n-1;i++){var h=t[i+1]-t[i],p1=P[i],p2=P[i+1];for(k=0;k<=16;k++){if(k===16&&i<n-2)break;var u=k/16,u2=u*u,u3=u2*u,q=[0,0,0];for(a=0;a<3;a++)q[a]=(2*u3-3*u2+1)*p1[a]+(u3-2*u2+u)*h*tan[i][a]+(-2*u3+3*u2)*p2[a]+(u3-u2)*h*tan[i+1][a];
+if(prev)L+=Math.hypot(q[0]-prev[0],q[1]-prev[1],q[2]-prev[2]);prev=q;out.push({x:q[0],y:q[1],z:q[2],v:p1[3]+(p2[3]-p1[3])*u,g:u<1?p1[4]||0:p2[4]||0,s:L})}}
+return{p:out,len:L}}
+/* where you are a distance along it: position and the way you are heading */
+function joAt(path,s){var p=path.p,lo=0,hi=p.length-1;s=Math.max(0,Math.min(path.len,s));while(hi-lo>1){var m=(lo+hi)>>1;if(p[m].s<=s)lo=m;else hi=m}
+var a=p[lo],b=p[hi],u=b.s>a.s?(s-a.s)/(b.s-a.s):0,dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l=Math.hypot(dx,dy,dz)||1;return{x:a.x+dx*u,y:a.y+dy*u,z:a.z+dz*u,v:a.v+(b.v-a.v)*u,g:a.g,dx:dx/l,dy:dy/l,dz:dz/l}}
+/* how hard a turn is coming, as a bank angle: positive yaw change drops the left wing */
+function joBank(path,s,v){var a=joAt(path,s),b=joAt(path,s+28),dy=Math.atan2(b.dx,b.dz)-Math.atan2(a.dx,a.dz);dy=Math.atan2(Math.sin(dy),Math.cos(dy));return-Math.max(-1.36,Math.min(1.36,Math.atan(v*v*(dy/28)/9.8)))}
+function joVapour(m,bank){if(Math.abs(bank)<.95||m.position.distanceTo(cam.position)>2600||R()>.6)return;var q=new T.Vector3(1,0,0).applyQuaternion(m.quaternion).multiplyScalar(8.6);puff(m.position.x+q.x,m.position.y+q.y,m.position.z+q.z,1.7,.55,false,0,0,0);puff(m.position.x-q.x,m.position.y-q.y,m.position.z-q.z,1.7,.55,false,0,0,0)}
+/* ---- the carrier's flight deck ---- */
+function joDeck(m){if(m.parent!==CV.cv.g){if(m.parent)m.parent.remove(m);CV.cv.g.add(m)}m.rotation.order='YXZ'}
+/* a jet in the air near the ship, placed by where it is relative to the ship */
+function joAir(j,x,y,z,dx,dy,dz,bank,aoa){var m=j.m,w=cvW(CV.cv,x,y,z),f=cvFwd(),q=cvPort();if(m.parent!==CV.g){if(m.parent)m.parent.remove(m);CV.g.add(m)}
+m.position.copy(w);m.rotation.order='YXZ';m.rotation.set(-(Math.asin(Math.max(-1,Math.min(1,dy)))+(aoa||0)),CV.hd+Math.atan2(dx,dz),bank);
+j.o=w.sub(cvCentre().setY(cvSeaY()));j.dir=new T.Vector3(q.x*dx+f.x*dz,dy,q.z*dx+f.z*dz).normalize();j.bank=bank}
+/* a taxi route on the deck: leave the spot nose first, swing round, finish pointing the right way */
+function joTaxi(x0,z0,h0,x1,z1,h1){var A=[x0,z0],B=[x0+Math.sin(h0)*24,z0+Math.cos(h0)*24],C=[x1-Math.sin(h1)*30,z1-Math.cos(h1)*30],D=[x1,z1],P=[],L=0,prev=null;
+for(var i=0;i<=30;i++){var t=i/30,u=1-t,x=u*u*u*A[0]+3*u*u*t*B[0]+3*u*t*t*C[0]+t*t*t*D[0],z=u*u*u*A[1]+3*u*u*t*B[1]+3*u*t*t*C[1]+t*t*t*D[1];if(prev)L+=Math.hypot(x-prev[0],z-prev[1]);prev=[x,z];P.push({x:x,y:cvDeckY+2.4,z:z,v:1,g:1,s:L})}return{p:P,len:Math.max(1,L)}}
+function joTurn(m,want,dt){var y=m.rotation.y,d=Math.atan2(Math.sin(want-y),Math.cos(want-y)),step=2.2*dt;m.rotation.set(0,y+Math.max(-step,Math.min(step,d)),0);return Math.abs(d)<=step}
+function joRoll(j,dt,speed){var m=j.m,p=j.path;j.ps+=Math.min(speed,3+Math.min(j.ps,p.len-j.ps)*.7)*dt;var a=joAt(p,j.ps);m.position.set(a.x,a.y,a.z);joTurn(m,Math.atan2(a.dx,a.dz),dt);return j.ps>=p.len-.05}
+function joSend(j,cat,wait,scramble){joDeck(j.m);j.st='taxi';j.t=0;j.cat=cat;j.wait=wait||0;j.scr=scramble||null;j.ps=0;j.spot=undefined;var x=j.m.position.x,h=j.m.rotation.y;/* a tractor swings round any jet parked facing out to sea */if(Math.sin(h)*x>0)h=Math.atan2(x>0?-.8:.8,.6);j.path=joTaxi(x,j.m.position.z,h,cat,70,0)}
+function joSlot(){var used=CV.jets.map(function(k){return k.spot}),free=0;while(used.indexOf(free)>=0)free++;return free}
+/* climbing away off the bow, turning away from the ship's centre line */
+function joClimb(j){var c=j.cat,s=c<0?-1:1,y=cvDeckY;j.path=joSpline([[c,y+2.4,168,Math.max(70,j.v||80)],[c*1.1,y+1,232,96],[c+s*34,y+24,365,118],[c+s*118,y+96,565,142],[c+s*172,y+212,905,165],[c+s*190,y+330,1380,180]]);j.ps=0;j.st='climb';j.t=0;j.after='cap';j.bank=0;JO.n.launch++}
+/* the landing circuit: up the right side of the ship, a hard break to the left, downwind, round the corner and down the angled deck */
+function joGroove(s){return[cvAX+cvDX*s,cvDeckY+2.4+Math.max(0,66-s)*.058,cvAZ+cvDZ*s]}
+function joPattern(j){var w=j.m.position,l=cvL(CV.cv,w),d=j.dir||cvFwd(),f=cvFwd(),q=cvPort(),dx=d.x*q.x+d.z*q.z,dz=d.x*f.x+d.z*f.z,y=cvDeckY;
+var P=[[l.x,l.y,l.z,120],[l.x+dx*320,Math.max(120,l.y),l.z+dz*320,140],[-190,y+215,-2100,150],[-165,y+215,-420,132],[-140,y+215,330,122],[150,y+200,760,108],[560,y+170,620,92],[690,y+150,-120,86,1],[610,y+112,-760,82,1],[250,y+82,-1130,77,1]];
+var a=joGroove(-820),b=joGroove(-560),c=joGroove(-400);P.push([a[0]-25,a[1],a[2],74,1],[b[0],b[1],b[2],72,1],[c[0],c[1],c[2],72,1]);
+j.path=joSpline(P);j.ps=0;j.st='home';j.t=0}
+function joPatternShort(j){var l=cvL(CV.cv,j.m.position),y=cvDeckY;var P=[[l.x,l.y,l.z,110],[260,y+150,700,100],[640,y+160,340,88,1],[660,y+150,-240,84,1],[580,y+112,-780,80,1],[250,y+82,-1130,76,1]];
+var a=joGroove(-820),b=joGroove(-560),c=joGroove(-400);P.push([a[0]-25,a[1],a[2],74,1],[b[0],b[1],b[2],72,1],[c[0],c[1],c[2],72,1]);j.path=joSpline(P);j.ps=0;j.st='home';j.t=0}
+/* a missed wire or a fouled deck: full power and round again */
+function joGoAround(j,s){var y=cvDeckY,a=joGroove(s),b=joGroove(s+90),c=joGroove(s+240);j.path=joSpline([[a[0],a[1],a[2],76,1],[b[0],Math.max(y+2.6,a[1]-4),b[2],84,1],[c[0]+6,y+22,c[2],100],[c[0]+90,y+105,c[2]+240,120],[320,y+150,760,115]]);j.ps=0;j.st='climb';j.t=0;j.after='pattern'}
+function joCap(j,dt){var lead=j.mate;
+if(!CVR.on&&lead&&lead.st==='cap'&&lead.o&&CV.jets.indexOf(lead)>=0){
+/* the wingman sits back and to the right of the leader */
+var d=lead.dir,rx=-d.z,rz=d.x,to=new T.Vector3(lead.o.x-d.x*38+rx*30,lead.o.y+4,lead.o.z-d.z*38+rz*30),gap=j.o.distanceTo(to);
+if(gap>170){cvSteer(j,to,Math.min(190,108+gap*.16),.9,dt);joAB(j.m,gap>600?.8:0)}else{j.o.addScaledVector(d,105*dt);j.o.lerp(to,Math.min(1,1.6*dt));j.dir.lerp(d,Math.min(1,3*dt)).normalize();j.bank=(j.bank||0)+((lead.bank||0)-(j.bank||0))*Math.min(1,3*dt);j.m.position.copy(j.o).add(cvCentre().setY(cvSeaY()));j.m.rotation.order='YXZ';j.m.rotation.set(-Math.asin(Math.max(-1,Math.min(1,j.dir.y))),Math.atan2(j.dir.x,j.dir.z),j.bank);joAB(j.m,0)}}
+else{cvCapJet(j,dt);joAB(j.m,j.m.userData.burn.visible?.75:0)}
+joGear(j.m,0);joHook(j.m,false);joVapour(j.m,j.bank||0)}
+/* fast launch for the fighters that are coming after you: cb gets the spot where the jet leaves the bow */
+function joScramble(cb){if(!CV||CV.cv.hp<=0)return false;var parked=CV.jets.filter(function(j){return j.st==='park'});if(!parked.length)return false;
+var busy=CV.jets.filter(function(j){return j.scr&&(j.st==='taxi'||j.st==='cat'||j.st==='shot')});if(busy.length>=2)return false;var cat=busy.some(function(j){return j.cat<0})?8:-8;
+joSend(parked[parked.length-1],cat,0,cb);JO.n.scramble++;return true}
+/* the fleet turns on you: the jets already up come at you too */
+function joDefect(){var out=[];if(!CV)return out;CV.jets.forEach(function(j){if((j.st==='cap'||j.st==='home'||j.st==='climb')&&j.m.visible&&out.length<4){out.push({p:j.m.position.clone(),d:(j.dir||cvFwd()).clone()});j.st='away';j.away=0;j.m.visible=false}});return out}
+function joPending(){return CV?CV.jets.filter(function(j){return j.scr&&(j.st==='taxi'||j.st==='cat'||j.st==='shot')}).length:0}
+cvDeckFree=function(){return!DECK.on&&CV.cv.hp>0&&!CV.jets.some(function(j){return j.st==='taxi'||j.st==='cat'||j.st==='shot'||j.st==='final'||j.st==='trap'})};
+cvFlightOps=function(dt){if(!CV.paired){CV.paired=true;var c0=CV.jets.filter(function(j){return j.st==='cap'});for(var i=1;i<c0.length;i+=2)c0[i].mate=c0[i-1]}
+var hostile=!!window.swNavyHostile,J_=CV.jets,up=J_.filter(function(j){return j.st==='cap'||j.st==='home'||j.st==='final'||j.st==='climb'}).length,parked=J_.filter(function(j){return j.st==='park'}),jbd=[false,false],max=CVR.on?8:5;
+if(!hostile&&(CV.launch-=dt)<=0&&cvDeckFree()&&parked.length&&up<max){CV.launch=CVR.on?9:22+R()*12;var a=parked[Math.floor(R()*parked.length)];joSend(a,-8,0);a.mate=null;
+/* jets leave in pairs, one on each catapult */
+if(parked.length>1&&up+1<max){var rest=parked.filter(function(j){return j!==a}),b=rest[Math.floor(R()*rest.length)];joSend(b,8,3.2);b.mate=a}}
+if(!hostile&&(CV.recover-=dt)<=0&&cvDeckFree()&&!CVR.on&&up>3){CV.recover=55+R()*30;var cap=J_.filter(function(j){return j.st==='cap'});if(cap.length){var lead=cap[0],two=J_.filter(function(j){return j.st==='cap'&&j.mate===lead})[0]||cap[1];lead.order=.01;if(two)two.order=15;cvSay(two?'Two for the break':'One for the break',20)}}
+var f=cvFwd();
+J_.forEach(function(j){j.t+=dt;var m=j.m;
+if(j.st==='park'){joGear(m,1);joAB(m,0);joHook(m,false)}
+else if(j.st==='taxi'){joGear(m,1);joAB(m,0);if(j.wait>0){j.wait-=dt;return}if(joRoll(j,dt,j.scr?26:17)){j.st='cat';j.t=0;j.hold=(j.scr?1.6:3.2)+(j.mate&&j.mate.cat!==j.cat&&j.mate.st==='cat'?1.8:0)}}
+else if(j.st==='cat'){jbd[j.cat<0?0:1]=true;joGear(m,1);var k=Math.max(0,Math.min(1,(j.t-j.hold+2)/1.4));joAB(m,k);
+/* the nose squats as the engines wind up, and steam pours off the track */
+m.rotation.set(.025*k,0,0);if(R()<dt*(10+k*20)){var w=cvW(CV.cv,j.cat+(R()-.5)*7,cvDeckY+1,66+R()*30);puff(w.x,w.y,w.z,4+R()*5,1.1,false,0,0,3)}
+if(j.t>j.hold){j.st='shot';j.t=0;j.v=0;j.z=70;wpsPlay('cat',cvW(CV.cv,j.cat,cvDeckY+2,90),0,1600);if(cam.position.distanceTo(m.getWorldPosition(new T.Vector3()))<500)shake=Math.max(shake,.25)}}
+else if(j.st==='shot'){jbd[j.cat<0?0:1]=j.t<.6;j.v+=40*dt;j.z+=j.v*dt;m.position.set(j.cat,cvDeckY+2.4,j.z);m.rotation.set(0,0,0);joAB(m,1);joGear(m,1);
+if(R()<dt*30){var w2=cvW(CV.cv,j.cat,cvDeckY+1,j.z-10);puff(w2.x,w2.y,w2.z,3+R()*4,1.3,false,0,0,2)}
+if(j.z>=168){if(j.scr){var cb=j.scr;j.scr=null;if(window.swNavyHostile){var at_=cvW(CV.cv,j.cat,cvDeckY+4,178);j.st='away';j.away=0;m.visible=false;if(m.parent)m.parent.remove(m);CV.g.add(m);cb(at_,cvFwd().setY(.12).normalize())}else joClimb(j)}else joClimb(j)}}
+else if(j.st==='climb'){j.ps+=joAt(j.path,j.ps).v*dt;var a=joAt(j.path,j.ps),b=joBank(j.path,j.ps,a.v);j.gk=Math.max(0,1-Math.max(0,j.t-.7)/1.6);joGear(m,j.after==='pattern'&&j.t<1?1:j.gk);joHook(m,false);joAir(j,a.x,a.y,a.z,a.dx,a.dy,a.dz,(j.bank||0)+(b-(j.bank||0))*Math.min(1,3*dt),.05);joAB(m,1);joVapour(m,j.bank);
+if(j.ps>=j.path.len){if(j.after==='pattern'&&!hostile&&!CVR.on)joPatternShort(j);else{j.st='cap';j.wing=Math.floor(R()*2);j.ph=R()<.5?0:3.14;j.cd=4;j.order=0}}}
+else if(j.st==='cap'){if(j.order){j.order-=dt;if(j.order<=0){j.order=0;joPattern(j);return}}joCap(j,dt)}
+else if(j.st==='home'){j.ps+=joAt(j.path,j.ps).v*dt;var h=joAt(j.path,j.ps),hb=joBank(j.path,j.ps,h.v);j.gk=Math.max(0,Math.min(1,(j.gk||0)+(h.g?dt:-dt)/1.8));joGear(m,j.gk);joHook(m,!!h.g);joAir(j,h.x,h.y,h.z,h.dx,h.dy,h.dz,(j.bank||0)+(hb-(j.bank||0))*Math.min(1,3.5*dt),h.g?.1:.02);joAB(m,0);joVapour(m,j.bank);
+if(j.ps>=j.path.len){if(DECK.on||J_.some(function(k){return k!==j&&(k.st==='shot'||k.st==='trap'||k.st==='cat'||k.st==='clear'&&k.t<3)})){cvSay('Wave off, wave off. Deck is fouled',8);joGoAround(j,-400)}else{j.st='final';j.s=-400;j.t=0;joDeck(m)}}}
+else if(j.st==='final'){j.s+=72*dt;var p=joGroove(Math.min(66,j.s)),near=Math.max(0,Math.min(1,(j.s+60)/-340));m.position.set(cvAX+cvDX*j.s,p[1],cvAZ+cvDZ*j.s);m.rotation.set(-.1+Math.sin(j.t*2.9)*.012*near,Math.atan2(cvDX,cvDZ),Math.sin(j.t*1.9)*.05*near);joGear(m,1);joHook(m,true);joAB(m,0);
+if(j.s>=66){if(!j.bolted&&R()<.09){j.bolted=true;JO.n.bolter++;cvSay('Bolter! Bolter!',4);var w3=cvW(CV.cv,m.position.x,cvDeckY+1,m.position.z);burst(w3,26,0xffc070,50,.5,8);joGoAround(j,66)}else{j.st='trap';j.t=0;j.v=72;j.bolted=false;JO.n.trap++;var w4=cvW(CV.cv,m.position.x,cvDeckY+1,m.position.z);burst(w4,18,0xffd080,45,.45,6);puff(w4.x,w4.y,w4.z,5,1.2,false,0,0,2);wpsPlay('cat',w4,0,900)}}}
+else if(j.st==='trap'){j.v=Math.max(0,j.v-32*dt);j.s+=j.v*dt;m.position.set(cvAX+cvDX*j.s,cvDeckY+2.4,cvAZ+cvDZ*j.s);m.rotation.set(j.v>40?.035:0,Math.atan2(cvDX,cvDZ),0);joAB(m,j.t<.7?.85:0);
+if(j.v<=0){var free=joSlot(),sp=CV.spots[free%CV.spots.length];j.st='clear';j.t=0;j.spot=free;j.ps=0;j.path=joTaxi(m.position.x,m.position.z,m.rotation.y,sp[0],sp[1],Math.atan2(sp[0]>0?.8:-.8,.6))}}
+else if(j.st==='clear'){joHook(m,false);joAB(m,0);if(j.t<1.2)return;if(j.ps<j.path.len-.05)joRoll(j,dt,13);else if(joTurn(m,CV.spots[j.spot%CV.spots.length][2]*2.2,dt*.6))j.st='park'}
+else if(j.st==='away'){if(!hostile&&(j.away+=dt)>20){var n=joSlot(),s=CV.spots[n%CV.spots.length];joDeck(m);m.visible=true;j.st='park';j.spot=n;j.scr=null;m.position.set(s[0],cvDeckY+2.4,s[1]);m.rotation.set(0,s[2]*2.2,0)}}});
+var deck=CV.cv.g.userData.jbd;if(DECK.on&&(DECK.st==='cat'||DECK.st==='shot'&&DECK.t<.6))jbd[1]=true;deck.forEach(function(h,i){h.rotation.x+=((jbd[i]?1.0:0)-h.rotation.x)*Math.min(1,4*dt)});
+/* radar plane high overhead, rescue helicopter beside the deck */
+var c=cvCentre(),a=tt*.03,aw=CV.awacs;aw.position.set(c.x+Math.sin(a)*3600,cvSeaY()+1500,c.z+Math.cos(a)*3600);aw.rotation.set(0,a+1.571,.12);aw.userData.spin.rotation.y+=dt*2.2;
+var h=CV.helo,hp=cvW(CV.cv,-120+Math.sin(tt*.21)*20,38+Math.sin(tt*.6)*3,-60+Math.sin(tt*.13)*90);h.position.copy(hp);h.rotation.y=CV.hd;h.userData.spin.rotation.y+=dt*23};
+/* ---- fighting: flares and a hard break when your missile is on the way ---- */
+function joFlares(e){var p=e.g.position,d=e.dir;for(var i=0;i<3;i++){var q=new T.Vector3(p.x-d.x*(9+i*7)+(R()-.5)*8,p.y-2-i*2,p.z-d.z*(9+i*7)+(R()-.5)*8);burst(q,4,0xfff0b0,10,1.3,20);puff(q.x,q.y,q.z,2.2,1.6,false,0,0,0)}}
+function joDefend(e,dt,to){e.evCd=(e.evCd||0)-dt;
+if(!e.evade&&e.evCd<=0&&typeof bolts!=='undefined')for(var i=0;i<bolts.length;i++){var b=bolts[i];if(b.k==='m'&&b.tg&&b.tg.o===e&&b.m.position.distanceTo(e.g.position)<650){e.evade=1.6;e.evCd=8;e.evSide=R()<.5?-1:1;e.evT=0;joFlares(e);if(R()<.22){b.tg=null;JO.n.decoy++;say('He decoyed your missile with flares')}break}}
+if(!e.evade)return to;e.evade-=dt;if(e.evade<=0){e.evade=0;return to}if((e.evT+=dt)>.35){e.evT=0;joFlares(e)}
+return new T.Vector3(-e.dir.z*e.evSide+e.dir.x*.25,e.g.position.y-H(e.g.position.x,e.g.position.z)>220?-.45:.55,e.dir.x*e.evSide+e.dir.z*.25).normalize()}
+/* burners and wingtip vapour on a jet that is fighting; prev is where its nose pointed a moment ago */
+function joShow(e,prev,dt){var body=e.m.children[0];if(!body)return;joGear(body,0);var turn=Math.acos(Math.max(-1,Math.min(1,prev.dot(e.dir))))/Math.max(dt,.001);joAB(body,turn>.5||e.evade?1:.6);
+if(turn>.75&&e.g.position.distanceTo(cam.position)<1800&&R()<.7){var r=new T.Vector3(1,0,0).applyQuaternion(e.g.quaternion).multiplyScalar(8.6),p=e.g.position;puff(p.x+r.x,p.y+r.y,p.z+r.z,1.6,.5,false,0,0,0);puff(p.x-r.x,p.y-r.y,p.z-r.z,1.6,.5,false,0,0,0)}}
 /* ===== missions in real places ===== */
 var MIS={on:false},misDone=load('swMissions')||{};
 var MIS_LIST=[
@@ -10160,7 +10277,7 @@ HOS.dmg+=Math.min(d,200);
 if(d>=9999||o.hp<=0||tt<HOS.grudge){turn();return}
 if(HOS.lvl===0){HOS.lvl=1;HOS.warned=tt;say('\ud83d\udcfb Check fire! Cease now or we will defend ourselves');sfx('lock');wingLine(['Boss, those are ours. Cease fire.','Whoa! Check your fire, that is our fleet.'])}
 else if(HOS.dmg>=60&&tt-HOS.warned>1.5)turn()};
-function turn(){HOS.lvl=2;HOS.lowTold=0;HOS.patrol=0;HOS.pair=0;window.swNavyHostile=true;HOS.sam=2.5;HOS.jet=1;HOS.far=0;if(CVR.on)cvEnd('quiet');say('\u26a0 The fleet is opening fire on you!');sfx('lock');wingLine(['You did that. I am not firing on our own people.','They are shooting back! Get us out of here!','Break away, boss! Break away!'])}
+function turn(){HOS.lvl=2;HOS.lowTold=0;HOS.patrol=0;HOS.pair=0;window.swNavyHostile=true;HOS.sam=2.5;HOS.jet=1;HOS.far=0;if(CVR.on)cvEnd('quiet');say('\u26a0 The fleet is opening fire on you!');sfx('lock');joDefect().forEach(function(q){spawn(q.p,q.d)});wingLine(['You did that. I am not firing on our own people.','They are shooting back! Get us out of here!','Break away, boss! Break away!'])}
 function drop(e){var i=en.indexOf(e);if(i>=0){scene.remove(e.g);en.splice(i,1)}i=HOS.jets.indexOf(e);if(i>=0)HOS.jets.splice(i,1)}
 function calm(why){var was=HOS.lvl;HOS.lvl=0;HOS.dmg=0;window.swNavyHostile=false;if(was===2)HOS.grudge=tt+600;
 HOS.jets.slice().forEach(function(e){if(why==='quiet'||why==='dead')drop(e);else e.flee=6});
@@ -10169,20 +10286,22 @@ if(was===2&&why==='away'){say('You are clear. The fleet has stopped firing');win
 function fire(from,speed,col,dmg,spread){var d=from.distanceTo(pl.pos),at=pl.pos.clone();if(pl.vel)at.addScaledVector(pl.vel,d/speed);var v=at.sub(from).normalize();v.x+=(R()-.5)*spread;v.y+=(R()-.5)*spread*.6;v.z+=(R()-.5)*spread;var n=bolts.length;shoot(from,v.normalize().multiplyScalar(speed),col,1.4,dmg,'e');if(bolts.length>n){var b=bolts[bolts.length-1];b.fleet=true;b.m.scale.x=b.m.scale.y=.6}}
 function missile(from){if(FOEM.list.length>=3||AS.on||cine||DOCK)return false;var s=new T.Sprite(thrMat(0xff3a20,1));s.position.copy(from);s.frustumCulled=false;scene.add(s);FOEM.list.push({s:s,v:pl.pos.clone().sub(from).normalize().add(V(0,.7,0)).normalize(),t:0,lost:false});say('MISSILE INCOMING: LOOP or ROLL!');wpsPlay('vls',from,0,7000);return true}
 var deckOut=false;
-function jet(){var home=CV.cv.hp>CV.cv.max*.45,side=HOS.jets.length%2?8:-8,c=cvCentre(),at=home?cvW(CV.cv,side,cvDeckY+16,120):V(c.x+(R()-.5)*2000,cvSeaY()+1100,c.z+(R()-.5)*2000);
-var e=mkEnemy(at,'fighter');while(e.m.children.length)e.m.remove(e.m.children[0]);var body=cvJetMesh();body.userData.burn.visible=true;e.m.add(body);
-e.navy=true;e.pol=false;e.lb=null;e.wl=e.wr=false;e.spawn=0;e.rad=10;e.hp=e.max=Math.max(40,e.max);e.dir.copy(home?cvFwd().setY(.3):pl.pos.clone().sub(at)).normalize();e.run=true;e.rt=0;e.cd=1.5;e.msl=4+R()*5;e.away=R()*6.28;HOS.jets.push(e);
-if(home){for(var i=0;i<8;i++)puff(at.x+(R()-.5)*14,at.y-10,at.z+(R()-.5)*14,6+R()*8,1.4,false,0,0,3)}}
+function spawn(at,dir){var e=mkEnemy(at,'fighter');while(e.m.children.length)e.m.remove(e.m.children[0]);var body=cvJetMesh();body.userData.burn.visible=true;e.m.add(body);
+e.navy=true;e.pol=false;e.lb=null;e.wl=e.wr=false;e.spawn=0;e.rad=10;e.hp=e.max=Math.max(40,e.max);e.dir.copy(dir).normalize();e.run=true;e.rt=0;e.cd=1.5;e.msl=4+R()*5;e.away=R()*6.28;HOS.jets.push(e);return e}
+/* off the catapults while the deck still works; after that, whatever is already airborne comes in from far out */
+function jet(){var home=CV.cv.hp>CV.cv.max*.45;if(home&&joScramble(function(at,dir){if(HOS.lvl===2){var e=spawn(at,dir);e.out=3.4}}))return;
+if(home&&joPending())return;var c=cvCentre(),at=V(c.x+(R()-.5)*2000,cvSeaY()+1100,c.z+(R()-.5)*2000);spawn(at,pl.pos.clone().sub(at))}
 /* ---- their fighters ---- */
 var ue=updE;updE=function(e,dt){if(!e.navy)return ue(e,dt);var g=e.g,tg=pl.pos.clone(),d=g.position.distanceTo(tg),to;
+if(e.out>0&&e.flee===undefined){/* climbing away from the ship before turning on you */e.out-=dt;var before=e.dir.clone();e.dir.y+=(.34-e.dir.y)*Math.min(1,1.4*dt);e.dir.normalize();g.position.addScaledVector(e.dir,175*dt);g.up.set(0,1,0);g.lookAt(g.position.clone().add(e.dir));e.up=null;joShow(e,before,dt);var body=e.m.children[0];if(body)joAB(body,1);return}
 if(e.flee!==undefined){if((e.flee-=dt)<=0){drop(e);return}to=g.position.clone().sub(tg);to.y=Math.abs(to.y)*.2+40}
 else{if(pl.vel)tg.addScaledVector(pl.vel,Math.min(1.2,d/750));
 if(e.run){to=tg.clone().sub(g.position);if(d<190){e.run=false;e.rt=2+R()*2;e.away=Math.atan2(g.position.z-tg.z,g.position.x-tg.x)+1.8+R()*2}}
 else{to=V(tg.x+Math.cos(e.away)*650,tg.y+130,tg.z+Math.sin(e.away)*650).sub(g.position);if((e.rt-=dt)<=0||to.length()<170)e.run=true}}
 var floor=Math.max(H(g.position.x,g.position.z),PL.sea)+55;if(g.position.y<floor&&to.y<0)to.y=Math.abs(to.y)+60;
-var prev=g.position.clone();enemyFly(e,to.normalize(),Math.max(190,Math.min(750,pl.sp*(d>900?1.35:1.08))),dt);if(!window.ground(e,prev,dt))return;g.up.copy(e.up);g.lookAt(g.position.clone().add(e.dir));
+var prev=g.position.clone(),nose=e.dir.clone();to=joDefend(e,dt,to.normalize());enemyFly(e,to,Math.max(190,Math.min(750,pl.sp*(d>900?1.35:1.08))),dt);if(!window.ground(e,prev,dt))return;g.up.copy(e.up);g.lookAt(g.position.clone().add(e.dir));joShow(e,nose,dt);
 if(e.hp<e.max*.5&&R()<.5)burst(g.position,1,0x888888,15,1);
-if(e.flee!==undefined||dead||PEACE)return;var lead=tg.clone().sub(g.position).normalize(),aim=e.dir.dot(lead);
+if(e.flee!==undefined||dead||PEACE||e.evade)return;var lead=tg.clone().sub(g.position).normalize(),aim=e.dir.dot(lead);
 if((e.cd-=dt)<=0&&e.run&&d<900&&aim>.95){e.cd=(.5+R()*.35)*DF().rate;fire(g.position.clone().addScaledVector(e.dir,16),850,0xffd050,1.5,.03)}
 if((e.msl-=dt)<=0&&d>500&&d<2800&&aim>.8)e.msl=missile(g.position.clone().addScaledVector(e.dir,14))?(16+R()*8)*DF().rate:3};
 var he=hurtE;hurtE=function(e,d,p){if(!e.navy)return he(e,d,p);if(en.indexOf(e)<0)return;e.hp-=d;burst(p||e.g.position,10,0xffb050,90,.4);if(e.hp<=0){var at=e.g.position.clone();drop(e);boom(at,1.6);debris(at,10,0x8a9098,130);if(R()<.6)wingLine(['That pilot was one of ours.','You shot down one of our own. I have no words.'])}};
@@ -10209,7 +10328,7 @@ if(HOS.pair>0&&(HOS.pair-=dt)<=0&&HOS.from&&near.length){if(missile(HOS.from))fo
 ships.forEach(function(o,i){var dd=o.g.position.distanceTo(pl.pos);if(dd>1100)return;var mm=fzFind(o,dd<600?'ciws':'gun',pl.pos)||fzFind(o,'ciws',pl.pos);if(mm)fzAim(o,mm,pl.pos,dt);if((tt+i*.9)%2.6>1.2||(o.gt=(o.gt||0)-dt)>0)return;o.gt=.24*DF().rate;var from=mm?fzMuzzle(o,mm):cvW(o,0,o.high+18,o.len*.35);fire(from,950,0xffb040,1,.05);if(mm)wpsGun(o,mm)});
 var most=Math.max(3,Math.min(6,Math.round(3.8*DF().cnt)));
 if(CV.cv.hp<=CV.cv.max*.45&&!deckOut){deckOut=true;say('Their flight deck is wrecked. No more fighters can launch')}if(CV.cv.hp>CV.cv.max*.45)deckOut=false;
-if((HOS.jet-=dt)<=0&&HOS.jets.length<most&&(!deckOut||!HOS.jets.length&&!HOS.patrol)){if(deckOut)HOS.patrol=1;HOS.jet=HOS.jets.length<2?2.5:14;if(!HOS.jets.length)cvSay(CV.cv.hp>0?'Fighters launching. You are now a target':'Patrol, engage that aircraft',1);jet()}};
+if((HOS.jet-=dt)<=0&&HOS.jets.length+joPending()<most&&(!deckOut||!HOS.jets.length&&!HOS.patrol)){if(deckOut)HOS.patrol=1;HOS.jet=HOS.jets.length<2?2.5:14;if(!HOS.jets.length&&!joPending())cvSay(CV.cv.hp>0?'Fighters launching. You are now a target':'Patrol, engage that aircraft',1);jet()}};
 RW.navy=function(){return{HOS:HOS,hit:window.swFleetHit,calm:calm}};
 })();
 /* ===== the strike group, modelled on the real ships: a Nimitz class carrier, a Ticonderoga class cruiser and Arleigh Burke destroyers =====
@@ -11799,7 +11918,7 @@ if(a>32&&a<42.5&&o>-125&&o<-114)return{name:'cal',first:35,ready:{},w:[f('F-15',
 if(inUS(a,o))return{name:'us',first:45,ready:{},w:[f('F-16C','the nearest alert base'),f('F-15','a second base'),f('F-22','a third base')]};
 return{name:'intl',first:45,ready:{},w:[f('Fighter','the national air force'),f('Fighter','a second air base'),f('Fighter','reserve squadrons')]}}
 function part(g,parent){var m=new T.Mesh(g,RW.models.mat);parent.add(m);return m}
-function model(type,u){var g=new T.Group(),M=RW.models;if(type==='parked'){var j=cvJetMesh();if(j.userData.burn)j.userData.burn.visible=false;g.add(j);return g}if(type==='heli'){part(M.army('blackhawk'),g);u.rotor=new T.Group();part(M.rotor(),u.rotor);u.rotor.position.y=2;g.add(u.rotor);u.tail=new T.Group();part(M.tailrotor(),u.tail);u.tail.position.set(.32,1.2,-9);g.add(u.tail);g.scale.setScalar(1.35);return g}
+function model(type,u){var g=new T.Group(),M=RW.models;if(type==='parked'){var j=cvJetMesh();if(j.userData.burn)j.userData.burn.visible=false;joGear(j,1);g.add(j);return g}if(type==='heli'){part(M.army('blackhawk'),g);u.rotor=new T.Group();part(M.rotor(),u.rotor);u.rotor.position.y=2;g.add(u.rotor);u.tail=new T.Group();part(M.tailrotor(),u.tail);u.tail.position.set(.32,1.2,-9);g.add(u.tail);g.scale.setScalar(1.35);return g}
 if(type==='awacs'){part(M.army('awacs'),g);g.scale.setScalar(1.7);return g}
 u.turret=new T.Group();u.gun=new T.Group();
 if(type==='tank'){part(M.army('tankhull'),g);part(M.army('tankturret'),u.turret);part(M.army('tankgun'),u.gun);u.turret.position.y=1.82;u.gun.position.set(0,.45,1.5)}
@@ -11859,44 +11978,108 @@ u.vel.lerp(to,Math.min(1,dt*.5));p.addScaledVector(u.vel,dt);g.rotation.y=Math.a
 function plan(delay){var w=reg.w[Math.min(2,Math.floor(sent/2))];pend={eta:tt+delay,w:w,say:tt+(sent?0:3.4),more:sent>0}}
 function call(){var w=pend.w;pend.say=0;say((pend.more?'Another pair: two ':'Scramble! Two ')+w.n+(w.n==='Fighter'?'s':'')+' launching from '+w.base)}
 function fromBase(w){if(w.lat===undefined){var a=R()*6.283;return{x:Math.cos(a),z:Math.sin(a)}}var l=geoLL(hot.x,hot.z),n=w.lat-l.lat,e=(w.lon-l.lon)*Math.cos(l.lat*Math.PI/180),d=Math.hypot(n,e)||1;return{x:-e/d,z:n/d}}
+var pairN=0,radioT=0;
 function mkJet(at_,name,k){var e=mkEnemy(at_,'fighter');while(e.m.children.length)e.m.remove(e.m.children[0]);var body=cvJetMesh();body.userData.burn.visible=true;e.m.add(body);
-e.army=true;e.jn=name;e.wing=k;e.gar={};e.pol=false;e.lb=null;e.wl=e.wr=false;e.spawn=0;e.rad=10;e.hp=e.max=Math.max(40,e.max);e.dir.copy(pl.pos).sub(at_).normalize();e.run=true;e.rt=0;e.cd=1.5;e.msl=6+R()*7;e.ammo=4;e.fuel=0;e.away=R()*6.28;jets.push(e);return e}
+e.army=true;e.jn=name;e.wing=k;e.pair=pairN;e.eng=!k;e.gar={};e.pol=false;e.lb=null;e.wl=e.wr=false;e.spawn=0;e.rad=10;e.hp=e.max=Math.max(40,e.max);e.dir.copy(pl.pos).sub(at_).normalize();e.run=true;e.rt=0;e.cd=1.5;e.msl=6+R()*7;e.ammo=4;e.fuel=0;e.away=R()*6.28;jets.push(e);return e}
 function elite(e){e.elite=true;e.hp=e.max=e.max*2.2;e.ammo=6;e.msl=3+R()*3}
 var eliteOn=false;
-/* a pair rolling down a real runway, one behind the other */
-function rollPair(b,name){var r=b.run,ux=(r.bx-r.ax)/r.len,uz=(r.bz-r.az)/r.len;for(var k=0;k<2;k++){var x=r.ax+ux*(70-k*60),z=r.az+uz*(70-k*60),e=mkJet(V(x,gh(x,z)+4,z),name,k);if(b.elite)elite(e);e.dep={t:-k*2.5,v:0,x:x,z:z,ux:ux,uz:uz,y:gh(x,z)+4,up:0};e.base=null;e.home=b.key;e.g.position.set(x,e.dep.y,z);e.dir.set(ux,0,uz);e.g.lookAt(x+ux*10,e.dep.y,z+uz*10)}}
-function roll(e,dt){var d=e.dep,g=e.g;d.t+=dt;if(d.t>0){d.v=Math.min(230,d.v+34*dt);d.x+=d.ux*d.v*dt;d.z+=d.uz*d.v*dt;if(d.v>85)d.up+=Math.min(60,(d.v-85)*.55)*dt}var floor=gh(d.x,d.z)+4;g.position.set(d.x,Math.max(floor,d.y+d.up),d.z);var climb=d.v>85?.28:0;e.dir.set(d.ux,climb,d.uz).normalize();g.up.set(0,1,0);g.lookAt(g.position.clone().add(e.dir));if(d.v>0&&d.v<180&&R()<dt*14)puff(d.x-d.ux*9,g.position.y,d.z-d.uz*9,3,1,false,0,0,1);if(d.up>130){e.dep=null;e.up=null}}
-function arrive_(){var w=pend.w,d=fromBase(w);pend=null;var b=RW.bases&&RW.bases.launch(hot);if(b){rollPair(b,b.jet);say('✈ Two '+b.jet+' rolling at '+b.name)}else for(var k=0;k<2;k++){var at_=V(hot.x+d.x*(2600+k*120)-d.z*k*90,Math.max(gh(hot.x,hot.z)+500,pl.pos.y+200)+k*30,hot.z+d.z*(2600+k*120)+d.x*k*90);mkJet(at_,w.n,k)}sent+=2;
+/* a pair scrambling from a real runway: they taxi off the alert pad, line up one behind the other, light the burners and go */
+function rollPair(b,name){var r=b.run,ux=(r.bx-r.ax)/r.len,uz=(r.bz-r.az)/r.len,sx=-uz,sz=ux,pair=[];
+var spot=function(a,s){return[r.ax+ux*a+sx*s,r.az+uz*a+sz*s]};pairN++;
+for(var k=0;k<2;k++){var A=spot(14+k*6,64+k*30),B=spot(14+k*6,24+k*30),L=spot(150-k*62,k?9:-9),C=spot(95-k*62,k?9:-9),P=[],len=0,prev=null;
+for(var i=0;i<=24;i++){var t=i/24,q=1-t,x=q*q*q*A[0]+3*q*q*t*B[0]+3*q*t*t*C[0]+t*t*t*L[0],z=q*q*q*A[1]+3*q*q*t*B[1]+3*q*t*t*C[1]+t*t*t*L[1];if(prev)len+=Math.hypot(x-prev[0],z-prev[1]);prev=[x,z];P.push({x:x,y:0,z:z,v:1,g:1,s:len})}
+var e=mkJet(V(A[0],gh(A[0],A[1])+2.3,A[1]),name,k);if(b.elite)elite(e);e.dep={t:0,ph:'taxi',wait:k*2.4,ps:0,path:{p:P,len:len},ux:ux,uz:uz,x:L[0],z:L[1],y:0,v:0,pit:0,vy:0,go:0,air:0,gk:1,lift:false,k:k};
+e.base=null;e.home=b.key;e.rwy={ax:r.ax,az:r.az,ux:ux,uz:uz,len:r.len};e.run=true;var a=joAt(e.dep.path,0);e.dir.set(a.dx,0,a.dz);e.g.lookAt(e.g.position.clone().add(e.dir));joGear(e.m.children[0],1);pair.push(e)}
+pair[0].dep.mate=pair[1];pair[1].dep.mate=pair[0];JO.n.scramble++}
+function roar(p,v){if(typeof AC==='undefined'||!AC||muted)return;var d=p.distanceTo(cam.position);if(d<1200)try{nz(2.6,420,90,'lowpass',v*(1-d/1200))}catch(x){}}
+function roll(e,dt){var d=e.dep,g=e.g,body=e.m.children[0],m=d.mate,mate=m&&en.indexOf(m)>=0?m:null,dir;d.t+=dt;
+if(d.ph==='taxi'){joAB(body,0);joGear(body,1);if(d.wait>0){d.wait-=dt;return}var left=d.path.len-d.ps;d.ps+=Math.min(17,3+Math.min(d.ps,left)*.6)*dt;var a=joAt(d.path,d.ps);g.position.set(a.x,gh(a.x,a.z)+2.3,a.z);dir=V(a.dx,0,a.dz);if(d.ps>=d.path.len-.05){d.ph='hold';d.t=0;d.x=a.x;d.z=a.z}}
+else if(d.ph==='hold'){dir=V(d.ux,0,d.uz);g.position.set(d.x,gh(d.x,d.z)+2.3,d.z);
+/* the leader waits for his wingman; the wingman lets the leader go first */
+var ready=!mate||!mate.dep||(d.k?mate.dep.ph==='roll':mate.dep.ph!=='taxi');if(ready)d.go+=dt;joAB(body,Math.min(1,d.go/1.2));
+if(d.go>(d.k?.9:1.9)){d.ph='roll';d.t=0;roar(g.position,.4)}}
+else{var floor=gh(d.x,d.z)+2.3;if(!d.lift)d.y=floor;d.v=Math.min(240,d.v+(d.v<95?21:27)*dt);var high=d.y-floor;
+if(d.v>76)d.pit+=((high>45?.62:.19)-d.pit)*Math.min(1,(high>45?1.1:2.4)*dt);if(d.v>90)d.lift=true;
+if(d.lift){d.vy+=(d.v*Math.sin(d.pit)-d.vy)*Math.min(1,1.5*dt);d.y=Math.max(floor,d.y+d.vy*dt);d.air+=dt}
+d.x+=d.ux*d.v*Math.cos(d.pit)*dt;d.z+=d.uz*d.v*Math.cos(d.pit)*dt;g.position.set(d.x,Math.max(gh(d.x,d.z)+2.3,d.y),d.z);dir=V(d.ux*Math.cos(d.pit),Math.sin(d.pit),d.uz*Math.cos(d.pit));
+if(high>9)d.gk=Math.max(0,d.gk-dt/1.4);joGear(body,d.gk);joAB(body,1);
+if(high<6&&R()<dt*16)puff(d.x-d.ux*11,floor-1,d.z-d.uz*11,3+R()*3,1.2,false,0,0,1.5);
+if(d.lift&&(high>330||d.air>8)){e.dep=null;e.up=null;joGear(body,0)}}
+e.dir.copy(dir).normalize();g.up.set(0,1,0);g.lookAt(g.position.clone().add(e.dir))}
+/* bingo fuel or out of missiles: back to the field, gear down over the fence, roll out and stop */
+function near(e){var r=e.rwy;return Math.hypot(e.g.position.x-r.ax,e.g.position.z-r.az)<12000}
+function recover(e,dt){var g=e.g,p=g.position,r=e.rwy,body=e.m.children[0];
+if(!e.rtb){var at=function(a,up,v,gear){var x=r.ax+r.ux*a,z=r.az+r.uz*a;return[x,gh(x,z)+up,z,v,gear||0]},d=e.dir;
+e.rtb={ps:0,gk:0,stop:0,bank:0,path:joSpline([[p.x,p.y,p.z,230],[p.x+d.x*520,Math.max(p.y+d.y*200,gh(p.x,p.z)+150),p.z+d.z*520,220],at(-2700,290,170),at(-1300,135,112,1),at(-380,42,88,1),at(90,2.3,76,1),at(330,2.3,48,1),at(Math.min(r.len-40,660),2.3,9,1)])}}
+var t=e.rtb,a=joAt(t.path,t.ps);t.ps+=Math.max(6,a.v)*dt;a=joAt(t.path,t.ps);var tx=r.ax+r.ux*90,tz=r.az+r.uz*90,dt_=Math.hypot(a.x-tx,a.z-tz),along=(a.x-r.ax)*r.ux+(a.z-r.az)*r.uz,down=a.g&&along>75&&dt_<700;
+var y=down?gh(a.x,a.z)+2.3:Math.max(a.y,gh(a.x,a.z)+2.3+Math.min(60,Math.max(0,dt_-60)*.07));
+var bank=down?0:joBank(t.path,t.ps,a.v);t.bank+=(bank-t.bank)*Math.min(1,3*dt);var pitch=down?(a.v>55?.16:0):Math.asin(Math.max(-1,Math.min(1,a.dy)))+(a.g?.09:0);
+p.set(a.x,y,a.z);e.dir.set(a.dx,a.dy,a.dz).normalize();g.rotation.order='YXZ';g.rotation.set(-pitch,Math.atan2(a.dx,a.dz),t.bank);
+t.gk=Math.max(0,Math.min(1,t.gk+(a.g?dt:-dt)/1.8));joGear(body,t.gk);joAB(body,0);
+if(down&&!t.td){t.td=1;JO.n.trap++;for(var i=0;i<4;i++)puff(p.x+(R()-.5)*5,p.y-2,p.z+(R()-.5)*5,3+R()*3,1.4,false,0,0,1);burst(p,8,0xbfc4c8,14,.5)}
+if(t.ps>=t.path.len-.5&&(t.stop+=dt)>2.5)dropJet(e)}
+function arrive_(){var w=pend.w,d=fromBase(w);pend=null;var b=RW.bases&&RW.bases.launch(hot);if(b){rollPair(b,b.jet);say('✈ Two '+b.jet+' scrambling: taxiing out at '+b.name)}else{pairN++;for(var k=0;k<2;k++){var at_=V(hot.x+d.x*(2600+k*120)-d.z*k*90,Math.max(gh(hot.x,hot.z)+500,pl.pos.y+200)+k*30,hot.z+d.z*(2600+k*120)+d.x*k*90);mkJet(at_,w.n,k)}}sent+=2;
 if(!hostile&&!icpt&&level<3)icpt={t:0,w:0,n:w.n,step:0};else if(!hostile){hostile=true;say('📻 "Target is declared hostile. Weapons free."')}}
 function dropJet(e){var i=en.indexOf(e);if(i>=0){scene.remove(e.g);en.splice(i,1)}i=jets.indexOf(e);if(i>=0)jets.splice(i,1)}
 function rightOf(){return V(-pl.fwd.z,0,pl.fwd.x).normalize()}
-/* the intercept: pull alongside, rock wings, call on the emergency frequency, then cut across the nose with flares */
-function escort(e,dt){var g=e.g,P=pl.pos,right=rightOf(),slot,ahead=icpt&&icpt.step===3&&!e.wing&&!comply;
-if(pl.sp<150){var a=tt*.45+e.wing*3.14;slot=V(P.x+Math.cos(a)*150,P.y+25,P.z+Math.sin(a)*150)}
-else if(ahead){var k=Math.min(1,(icpt.t-14)/5);slot=P.clone().addScaledVector(pl.fwd,75).addScaledVector(right,-70+140*k);slot.y+=6}
-else slot=P.clone().addScaledVector(pl.fwd,e.wing?-75:2).addScaledVector(right,e.wing?42:-44).add(V(0,e.wing?12:3,0));
+/* the intercept: come up from behind, the leader sits ahead and left where you can see him, the wingman drops back into the shooter's seat.
+   He rocks his wings and turns: turn with him and you are escorted out. Ignore him and it goes flares, warning burst, weapons free. */
+function flat(v){var h=V(v.x,0,v.z);if(h.lengthSq()<1e-6)h.set(0,0,1);return h.normalize()}
+function escort(e,dt){var g=e.g,P=pl.pos,fw=flat(pl.fwd),right=V(-fw.z,0,fw.x),i=icpt,slot,face=null,ahead=i&&i.step===3&&!e.wing&&!comply&&i.t<24,follow=i&&i.dir&&!e.wing&&!ahead&&i.t>8.5,far=g.position.distanceTo(P);
+if(far<420)e.join=1;else if(far>800)e.join=0;
+if(pl.sp<150){var a=tt*.45+e.wing*3.14;slot=V(P.x+Math.cos(a)*150,P.y+25,P.z+Math.sin(a)*150);face=V(-Math.sin(a),0,Math.cos(a))}
+else if(!e.join){slot=P.clone().addScaledVector(fw,-300).addScaledVector(right,e.wing?70:-55);slot.y+=e.wing?30:-18}
+else if(ahead){var k=Math.min(1,Math.max(0,(i.t-18)/5));slot=P.clone().addScaledVector(pl.fwd,140).addScaledVector(right,-45+90*k);slot.y+=6;face=pl.fwd.clone().addScaledVector(right,.7).normalize()}
+else if(follow){var rl=V(-i.dir.z,0,i.dir.x);slot=P.clone().addScaledVector(i.dir,95).addScaledVector(rl,-22);slot.y=P.y+10;face=i.dir}
+else if(e.wing){slot=P.clone().addScaledVector(pl.fwd,-210).addScaledVector(right,55);slot.y+=26;face=pl.fwd}
+else{slot=P.clone().addScaledVector(pl.fwd,80).addScaledVector(right,-23);slot.y+=9;face=pl.fwd}
 var to=slot.sub(g.position),d=to.length();
 if(d>130){to.normalize();g.position.addScaledVector(to,Math.min(d,Math.max(520,pl.sp*1.5)*dt));e.dir.lerp(to,Math.min(1,dt*3)).normalize()}
-else{if(pl.vel)g.position.addScaledVector(pl.vel,dt);g.position.addScaledVector(to,Math.min(1,dt*2.2));var want=pl.sp<150?V(-Math.sin(tt*.45+e.wing*3.14),0,Math.cos(tt*.45+e.wing*3.14)):ahead?pl.fwd.clone().addScaledVector(right,.7).normalize():pl.fwd;e.dir.lerp(want,Math.min(1,dt*3)).normalize()}
+else{if(pl.vel)g.position.addScaledVector(pl.vel,dt);g.position.addScaledVector(to,Math.min(1,dt*2.2));e.dir.lerp(face||pl.fwd,Math.min(1,dt*3)).normalize()}
 var floor=Math.max(H(g.position.x,g.position.z),PL.sea)+45;if(g.position.y<floor)g.position.y+=(floor-g.position.y)*Math.min(1,dt*3);
-g.up.set(0,1,0);g.lookAt(g.position.clone().add(e.dir));if(icpt&&icpt.step===2&&!e.wing)g.rotateZ(Math.sin(tt*5)*.75);
+g.up.set(0,1,0);g.lookAt(g.position.clone().add(e.dir));
+if(!e.wing&&i){if(i.step===2&&i.t<10.5)g.rotateZ(Math.sin(tt*5)*.75);else if(follow&&i.turning)g.rotateZ(-.55*i.turning)}
 if(ahead&&R()<dt*14)burst(g.position,3,0xffd9a0,35,1.1);
-e.up=null/* so the flight model starts fresh from this heading when they attack */}
+e.up=null/* so the flight model starts fresh from this heading when they attack */;e.run=true;var body=e.m.children[0];joGear(body,0);joAB(body,d>130?.8:.15)}
 /* military pilots keep their spacing, so a pair never runs into itself */
 function apart(e,dt){jets.forEach(function(o){if(o===e)return;var v=e.g.position.clone().sub(o.g.position),d=v.length();if(d<70){if(d<.1)v.set(e.wing?1:-1,.3,0),d=1;e.g.position.addScaledVector(v.divideScalar(d),(70-d)*Math.min(1,dt*6))}})}
+/* radio chatter from the pair hunting you, not more than one line every few seconds */
+var radioSaid={};function radio(t,gap){if(tt<radioT||tt<(radioSaid[t]||0))return;radioT=tt+(gap||6);radioSaid[t]=tt+24;say('📻 "'+t+'"')}
+function mateOf(e){for(var i=0;i<jets.length;i++){var o=jets[i];if(o!==e&&o.pair===e.pair&&!o.dep&&!o.rtb&&o.flee===undefined&&en.indexOf(o)>=0)return o}return null}
+/* two against one: they split wide to bracket you, one goes for your six while the other holds high, and they trade places
+   when the first one overshoots or finds you on his tail */
+function tactics(e,dt,tg,d){var g=e.g,p=g.position,m=mateOf(e),side=e.wing?-1:1,v=p.clone().sub(pl.pos).divideScalar(d||1),onMe=d<900&&pl.fwd.dot(v)>.9&&e.dir.dot(v)>.2,behind=pl.fwd.dot(v)<-.45,to,spd=Math.max(200,Math.min(750,pl.sp*(d>900?1.4:1.06)));
+if(!m)e.eng=true;else if(!e.eng&&!m.eng)e.eng=true;
+e.tail=onMe?(e.tail||0)+dt:Math.max(0,(e.tail||0)-dt*2);
+if(e.tail>1.1&&!(e.brk>0)&&tt>(e.brkCd||0)){e.brk=2.3;e.brkS=R()<.5?-1:1;e.brkCd=tt+7;e.tail=0;joFlares(e);if(m){m.eng=true;m.run=true;e.eng=false;radio('He is on my six, get him off me!')}else radio('I am defensive, breaking!')}
+if(e.brk>0){e.brk-=dt;to=V(-e.dir.z*e.brkS,e.brkS*.35,e.dir.x*e.brkS).add(e.dir.clone().multiplyScalar(.25));spd=Math.max(260,pl.sp*.85)}
+else if(d>1600){/* bracket */var w=Math.min(750,d*.28),rl=flat(tg.clone().sub(p));to=tg.clone().add(V(-rl.z*w*side,e.wing?180:0,rl.x*w*side)).sub(p);spd=Math.max(320,Math.min(750,pl.sp*1.4));if(d<3000&&!e.wing)radio('Bracket him. You go left, I will take the right.',14)}
+else if(m&&!e.eng){/* support: high perch, waiting for the opening */e.away+=dt*.55;to=V(tg.x+Math.cos(e.away)*620,tg.y+300,tg.z+Math.sin(e.away)*620).sub(p);spd=Math.max(260,Math.min(750,pl.sp*1.15));e.run=true}
+else if(e.run){/* attack: if he is out in front of you he swings around behind first, then pulls lead */to=(behind||d<420?tg.clone().addScaledVector(rightOf(),side*14):pl.pos.clone().addScaledVector(pl.fwd,-300)).sub(p);
+e.camp=behind&&d<520?(e.camp||0)+dt:0;if(behind&&d<520)spd=Math.max(150,pl.sp*(d>260?1.06:.97));
+if(d<130||e.camp>7){e.camp=0;e.run=false;e.rt=1.6+R()*1.6;e.away=Math.atan2(p.z-tg.z,p.x-tg.x)+1.8+R()*2;if(m){e.eng=false;m.eng=true;m.run=true;radio('Coming off high. You are engaged.')}}}
+else{to=V(tg.x+Math.cos(e.away)*650,tg.y+160,tg.z+Math.sin(e.away)*650).sub(p);if((e.rt-=dt)<=0||to.length()<170)e.run=true}
+/* after a long shot he turns off to the side, keeping you on radar */
+if(e.crank>0){e.crank-=dt;var c=Math.cos(.85*side),s2=Math.sin(.85*side);to.set(to.x*c-to.z*s2,to.y,to.x*s2+to.z*c)}
+return{to:to,spd:spd}}
 var ue=updE;updE=function(e,dt){if(!e.army)return ue(e,dt);if(e.dep)return roll(e,dt);var g=e.g,tg=pl.pos.clone(),d=g.position.distanceTo(tg),to;
+if(e.flee!==undefined&&e.rwy&&(e.rtb||near(e)))return recover(e,dt);
 if(e.flee!==undefined){if((e.flee-=dt)<=0){dropJet(e);return}to=g.position.clone().sub(tg);to.y=Math.abs(to.y)*.2+60}
 else if(!hostile||comply)return escort(e,dt);
 else if(PEACE){e.away+=dt*.25;to=V(tg.x+Math.cos(e.away)*260,tg.y+40,tg.z+Math.sin(e.away)*260).sub(g.position)}
-else{if(pl.vel)tg.addScaledVector(pl.vel,Math.min(1.2,d/750));tg.addScaledVector(rightOf(),e.wing?38:-38);if(e.run){to=tg.clone().sub(g.position);if(d<190){e.run=false;e.rt=2+R()*2;e.away=Math.atan2(g.position.z-tg.z,g.position.x-tg.x)+1.8+R()*2}}else{to=V(tg.x+Math.cos(e.away)*650,tg.y+130,tg.z+Math.sin(e.away)*650).sub(g.position);if((e.rt-=dt)<=0||to.length()<170)e.run=true}}
-var floor=Math.max(H(g.position.x,g.position.z),PL.sea)+70;if(g.position.y<floor&&to.y<0)to.y=Math.abs(to.y)+60;var prev=g.position.clone();enemyFly(e,to.normalize(),Math.max(200,Math.min(750,pl.sp*(d>900?1.4:1.06))),dt);if(!window.ground(e,prev,dt))return;apart(e,dt);g.up.copy(e.up);g.lookAt(g.position.clone().add(e.dir));
-if(e.hp<e.max*.5&&R()<.5)burst(g.position,1,0x888888,15,1);if(e.flee!==undefined||holding())return;
+else{if(pl.vel)tg.addScaledVector(pl.vel,Math.min(1.2,d/750));var tac=tactics(e,dt,tg,d);to=tac.to}
+var floor=Math.max(H(g.position.x,g.position.z),PL.sea)+70;if(g.position.y<floor&&to.y<0)to.y=Math.abs(to.y)+60;var prev=g.position.clone(),nose=e.dir.clone();to=joDefend(e,dt,to.normalize());enemyFly(e,to,tac?tac.spd:Math.max(200,Math.min(750,pl.sp*(d>900?1.4:1.06))),dt);if(!window.ground(e,prev,dt))return;apart(e,dt);g.up.copy(e.up);g.lookAt(g.position.clone().add(e.dir));joShow(e,nose,dt);
+if(e.hp<e.max*.5&&R()<.5)burst(g.position,1,0x888888,15,1);if(e.flee!==undefined||holding()||e.evade)return;
 /* out of missiles or low on fuel: home, and the next pair takes over */
-e.fuel+=dt;if(e.fuel>(e.ammo?(e.elite?260:130):e.dry+30)){e.flee=8;say('📻 "'+(e.ammo?'Bingo fuel':'Winchester, out of missiles')+'. Returning to base."');return}
+e.fuel+=dt;if(hostile&&d<700&&tt>(e.sixT||0)){var bh=g.position.clone().sub(pl.pos).divideScalar(d||1);if(pl.fwd.dot(bh)<-.75&&e.dir.dot(bh)<-.9){if(tt>sixNext){six=tt+3;sixNext=tt+11}e.sixT=tt+.3}}
+if(e.fuel>(e.ammo?(e.elite?260:130):e.dry+30)){e.flee=8;say('📻 "'+(e.ammo?'Bingo fuel':'Winchester, out of missiles')+'. Returning to base."');return}
 var ld=tg.clone().sub(g.position).normalize(),aim=e.dir.dot(ld);
-if((e.cd-=dt)<=0&&e.run&&d<900&&aim>.95){e.cd=(.45+R()*.35)*DF().rate*(e.elite?.6:1);gun(g.position.clone().addScaledVector(e.dir,16),900,0xffd050,1.4,e.elite?2.4:1.6,.03,8)}
-if(e.ammo>0&&(e.msl-=dt)<=0&&d>500&&d<2800&&aim>.8){if(missile(g.position.clone().addScaledVector(e.dir,14))){e.msl=(17+R()*9)*DF().rate*(awacsDown?1.8:1)*(e.elite?.55:1);if(--e.ammo===0)e.dry=e.fuel}else e.msl=3}};
+if((e.cd-=dt)<=0&&e.run&&(e.eng||!mateOf(e))&&d<900&&aim>.95){e.cd=(.45+R()*.35)*DF().rate*(e.elite?.6:1);gun(g.position.clone().addScaledVector(e.dir,16),900,0xffd050,1.4,e.elite?2.4:1.6,.03,8)}
+/* missiles from long range, with a lock warning first. No AWACS, shorter reach */
+var reach=awacsDown?2800:4800;if(e.lk>0){spike=tt+.2;if(aim<.45||d>reach*1.2){e.lk=0;e.msl=2}else if((e.lk-=dt)<=0){if(missile(g.position.clone().addScaledVector(e.dir,14))){e.msl=(17+R()*9)*DF().rate*(awacsDown?1.8:1)*(e.elite?.55:1);if(--e.ammo===0)e.dry=e.fuel;if(d>1500)e.crank=2.6}else e.msl=3}}
+else if(e.ammo>0&&(e.msl-=dt)<=0&&d>500&&d<reach&&aim>.8){e.lk=1.3;say('📡 RADAR SPIKE: '+e.jn+' is locking on');sfx('click')}};
 /* a warhead going off on your ship does not also shoot down the pilot who fired it */
+var six=0,spike=0,sixNext=0;
 var atYou=false,mb=blast;blast=function(p,rad,dmg){var was=atYou;atYou=p.distanceTo(pl.pos)<25;mb(p,rad,dmg);atYou=was};
 var he=hurtE;hurtE=function(e,d,p){if(!e.army)return he(e,d,p);if(en.indexOf(e)<0||atYou&&d<1000)return;e.hp-=d;burst(p||e.g.position,10,0xffb050,90,.4);/* only your own weapons count: not bumps, cliffs, or a stray round from someone else's fight */var mine=byMe===1||d>=1000;if(mine)angered(e.hp>0?.3:8);if(e.hp<=0){var at_=e.g.position.clone(),n=e.jn;dropJet(e);boom(at_,1.6);debris(at_,10,0x8a9098,130);killed++;say(n+(R()<.5?' down. The pilot ejected':' shot down'))}};
 var byMe=0;
@@ -11909,7 +12092,7 @@ var wf=wingFoe,refused=-99;wingFoe=function(w,p){if(!jets.length)return wf(w,p);
 function live(u){return u.state!=='wreck'&&u.state!=='fall'&&U.indexOf(u)>=0}
 var tp=tPos;tPos=function(t){return t.k==='mil'?t.o.aim:tp(t)};
 var ta=tAlive;tAlive=function(t){return t.k==='mil'?live(t.o):ta(t)};
-var tl=tList;tList=function(maxA){var out=tl(maxA);if(!U.length)return out;U.forEach(function(u){if(!live(u)||u.post&&!hostile)return;/* never auto-lock a base that is at peace */var d=u.aim.clone().sub(pl.pos),len=d.length();if(len>4500||!len)return;var a=Math.acos(Math.max(-1,Math.min(1,d.divideScalar(len).dot(pl.fwd))));if(a>=maxA)return;out.push({o:u,k:'mil',a:a,d:len,score:a+len/4500*.35})});return out.sort(function(a,b){return(a.score===undefined?a.a:a.score)-(b.score===undefined?b.a:b.score)})};
+var tl=tList;tList=function(maxA){var out=tl(maxA);if(!hostile)out=out.filter(function(t){return!(t.k==='en'&&t.o.army)});if(!U.length)return out;U.forEach(function(u){if(!live(u)||u.post&&!hostile)return;/* never auto-lock a base that is at peace */var d=u.aim.clone().sub(pl.pos),len=d.length();if(len>4500||!len)return;var a=Math.acos(Math.max(-1,Math.min(1,d.divideScalar(len).dot(pl.fwd))));if(a>=maxA)return;out.push({o:u,k:'mil',a:a,d:len,score:a+len/4500*.35})});return out.sort(function(a,b){return(a.score===undefined?a.a:a.score)-(b.score===undefined?b.a:b.score)})};
 var gf=window.gsFoe;window.gsFoe=function(t){return t&&t.k==='mil'?true:!gf||gf(t)};
 var ul=updLock;updLock=function(dt){ul(dt);if(!TG||!(TG.k==='mil'||TG.k==='en'&&TG.o.army))return;var u=TG.o,d=tPos(TG).distanceTo(pl.pos),label=tbox.lastChild&&tbox.lastChild.firstChild;if(!label)return;label.textContent=(lockP>=1?'◆ LOCKED ':'')+(u.army?u.jn.toUpperCase()+' (MILITARY)':u.name)+' '+(d>1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m');tbox.lastChild.lastChild.firstChild.style.width=Math.max(0,u.hp/u.max*100)+'%'};
 var hm=homing;homing=function(b,dt){var t=b.tg,going=t&&t.k==='mil'&&b.l>0;hm(b,dt);if(going&&b.l===0&&live(t.o))hurtU(t.o,100,b.m.position.clone())};
@@ -11930,15 +12113,28 @@ function intercept(dt){if(!icpt)return;var i=icpt,n=i.n==='Fighter'?'Air Force f
 if(!jets.length){icpt=null;return}
 if(hostile){icpt=null;return}
 var B=i.base;
-if(comply){if(!gear){comply=false;if(B)say('📻 "Gear is up again. Turn away from the base."');else{hostile=true;say('📻 "Gear is up, he is running. Weapons free."');icpt=null}}return}
+if(comply){if(i.followed){escorted(dt);return}if(!gear){comply=false;if(B)say('📻 "Gear is up again. Turn away from the base."');else{hostile=true;say('📻 "Gear is up, he is running. Weapons free."');icpt=null}}return}
 if(Math.hypot(jets[0].g.position.x-pl.pos.x,jets[0].g.position.z-pl.pos.z)>300&&i.step===0){if((i.w+=dt)>40&&!B){hostile=true;say('📻 "He is running from the intercept. Weapons free."');icpt=null}return}
 i.t+=dt;
 if(gear&&i.t>1){comply=true;say(B?'📻 "Gear down, copy. Follow us in and land. You will be checked on the ground."':'📻 "Gear down, we read that as surrender. Holding fire. Keep it down and follow us."');return}
-if(i.step===0){i.step=1;say(B?'📻 "Unknown aircraft, this is a '+n+' on guard 121.5. You are in military airspace. Follow me out."':'📻 "Unknown aircraft, this is a '+n+' on guard 121.5. Lower your gear and follow me."')}
-else if(i.step===1&&i.t>7){i.step=2;say('📻 The lead jet rocks its wings: you have been intercepted')}
-else if(i.step===2&&i.t>14){i.step=3;say(B?'📻 "WARNING. Turn away from the base now." Flares across your nose':'📻 "WARNING. Turn away now." Flares across your nose')}
-else if(i.step===3&&i.t>24&&B){i.step=4;say('📻 "We will shadow you until you are clear. Do not fire."')}
-else if(i.step===3&&i.t>24){hostile=true;say(PEACE?'📻 "No response." Peaceful mode: they shadow you and hold fire':'📻 "No response. Target is hostile. Weapons free."');icpt=null}}
+if(i.f>3){comply=true;i.followed=true;i.out=0;say('📻 "Good. Stay on my wing, we are taking you out of here."');return}
+if(i.step===0){i.step=1;say(B?'📻 "Unknown aircraft, this is a '+n+' on guard 121.5. You are in military airspace. Follow me out."':'📻 "Unknown aircraft, this is a '+n+' on guard 121.5. You are intercepted. Follow me."')}
+else if(i.step===1&&i.t>7){i.step=2;say('📻 The lead jet rocks its wings, then turns. Turn with him')}
+else if(i.step===2&&i.t>18&&!(i.f>0)){i.step=3;say(B?'📻 "WARNING. Turn away from the base now." Flares across your nose':'📻 "WARNING. Turn now." Flares across your nose')}
+else if(i.step===3&&i.t>25&&!i.shot){i.shot=1;say('📻 "Last warning." Cannon fire past your canopy');var w2=jets.filter(function(o){return o.wing&&!o.dep&&!o.rtb})[0]||jets[0],fw=flat(pl.fwd),rt=V(-fw.z,0,fw.x);for(var q=0;q<9;q++){var from=pl.pos.clone().addScaledVector(pl.fwd,-170-q*24).addScaledVector(rt,16);from.y+=5;var k0=bolts.length;shoot(from,pl.fwd.clone().multiplyScalar(Math.max(1100,pl.sp+700)),0xffd050,1.5,0,'e','g',14);if(bolts.length>k0)bolts[bolts.length-1].fleet=true}if(w2)burst(w2.g.position,10,0xffd080,45,.35);try{nz(.9,900,120,'lowpass',.3)}catch(x){}}
+else if(i.step===3&&i.t>33&&B){i.step=4;say('📻 "We will shadow you until you are clear. Do not fire."')}
+else if(i.step===3&&i.t>33){hostile=true;say(PEACE?'📻 "No response." Peaceful mode: they shadow you and hold fire':'📻 "No response. Target is hostile. Weapons free."');icpt=null}
+if(icpt&&i.step>=2&&i.t>8.5)follow(i,dt)}
+/* "follow me": the leader turns away from the city or base; stay on his heading and you are walked out */
+function follow(i,dt){var lead=jets.filter(function(o){return!o.wing&&!o.dep&&!o.rtb&&o.flee===undefined})[0];if(!lead)return;var fw=flat(pl.fwd);
+if(!i.dir){i.dir=fw.clone();i.h0=Math.atan2(fw.x,fw.z);var away=hot?V(pl.pos.x-hot.x,0,pl.pos.z-hot.z):V(0,0,0),want=away.lengthSq()>1?Math.atan2(away.x,away.z):i.h0+1.2,off=((want-i.h0+9.4248)%6.2832)-3.1416;if(Math.abs(off)<.75)want=i.h0+1.2;i.want=want;i.f=0}
+var h=Math.atan2(i.dir.x,i.dir.z),df=((i.want-h+9.4248)%6.2832)-3.1416,st_=Math.max(-.2*dt,Math.min(.2*dt,df));h+=st_;i.dir.set(Math.sin(h),0,Math.cos(h));i.turning=Math.abs(df)>.03?(df>0?1:-1):0;
+var turned=Math.abs(((h-i.h0+9.4248)%6.2832)-3.1416),with_=fw.dot(i.dir)>.9&&lead.g.position.distanceTo(pl.pos)<380&&turned>.55;
+i.f=with_?i.f+dt:Math.max(0,i.f-dt*.6)}
+function escorted(dt){var i=icpt;if(!i||!comply||!i.followed)return;follow(i,dt);if(!i.dir)return;var on=flat(pl.fwd).dot(i.dir)>.8;
+i.stray=on?0:(i.stray||0)+dt;if(on)i.out=(i.out||0)+dt;
+if(i.stray>6){comply=false;i.followed=false;i.step=3;i.t=26;i.f=0;say('📻 "You are breaking away. Get back on my wing."');return}
+if(i.out>16){say('📻 "You are clear. Do not come back." The jets break away');icpt=null;comply=false;heat=0;jets.forEach(function(e){if(e.flee===undefined&&!e.dep)e.flee=7});if(!level){sent=0;hot=null;reg=null}}}
 /* ---- the little status card ---- */
 var st=document.createElement('style');st.textContent='#swDef{position:fixed;right:5px;top:calc(env(safe-area-inset-top,0px) + 192px);width:88px;pointer-events:none;z-index:4;display:none;font:700 8.5px/1.45 system-ui,sans-serif;color:#dbe7ff;background:rgba(8,12,30,.66);border-left:2px solid #ff4a3a;border-radius:4px;padding:3px 5px;text-align:left;white-space:pre-line}body.zen #swDef,body.home #swDef{display:none!important}@media (orientation:landscape){#swDef{right:100px;top:calc(env(safe-area-inset-top,0px) + 56px)}}';document.head.appendChild(st);
 card=document.createElement('div');card.id='swDef';card.className='nohud';document.body.appendChild(card);
@@ -11952,9 +12148,13 @@ var up=jets.filter(function(e){return e.flee===undefined});if(up.length){var by=
 if(pend)t+='\n✈ 2 × '+pend.w.n+' in '+clock(pend.eta-tt);else if(sent>=POOL&&!up.length)t+='\n✈ No more fighters';
 var next=null,nk;for(var k in GATE){if(k==='radar'||!wantNow(k)||said[k])continue;var d=due(k);if(d!==null&&d>tt&&(next===null||d<next)){next=d;nk=k}}if(next!==null)t+='\n▲ '+SHORT[nk]+' in '+clock(next-tt);
 card.textContent=t;card.style.display='block'}
+var bn=document.createElement('div');bn.id='swIcpt';bn.className='nohud';var bs=document.createElement('style');bs.textContent='#swIcpt{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 32%);transform:translateX(-50%);pointer-events:none;z-index:4;display:none;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.3px;color:#fff;background:rgba(10,14,32,.62);border:1px solid #ffb02a;border-radius:5px;padding:3px 9px;text-align:center;white-space:pre;max-width:74vw}#swIcpt.bad{border-color:#ff4a3a;color:#ffd9d4}body.zen #swIcpt,body.home #swIcpt{display:none!important}@media (orientation:landscape){#swIcpt{top:calc(env(safe-area-inset-top,0px) + 17%)}}';document.head.appendChild(bs);document.body.appendChild(bn);
+var bnT='';function banner(){var t='',bad=false;if(!dead&&!paused&&jets.length){var i=icpt;if(i&&i.step>0&&!hostile){if(i.step===4)t='✈ SHADOWED · keep leaving, do not fire';else if(comply)t=i.followed?'✈ ESCORT · stay on the lead jet':'✈ ESCORT · keep your gear down';else t='✈ INTERCEPTED · '+Math.max(1,Math.ceil(33-i.t))+' s\n'+(i.f>.3?'Good, hold that heading':i.dir&&i.turning?'Turn '+(i.turning>0?'LEFT':'RIGHT')+' with him, or gear down':'Turn with the lead jet, or gear down');bad=i.step>=3}
+else if(hostile&&!comply&&!PEACE){if(spike>tt){t='⚠ RADAR SPIKE';bad=true}else if(six>tt){t='⚠ BANDIT ON YOUR SIX · LOOP or ROLL';bad=true}}}
+var k=t+bad;if(k===bnT)return;bnT=k;bn.textContent=t;bn.style.display=t?'block':'none';bn.className='nohud'+(bad?' bad':'')}
 var pp=planes;planes=function(dt){pp(dt);if(!shut)return;for(var id in SKY.list){var p=SKY.list[id];if(!p.g||p.ground||p.falling||p.apt||p.game)continue;if(!p.gs)p.gs=tt+8+R()*45;if(tt>p.gs&&p.g.position.distanceTo(pl.pos)>500)p.g.visible=false}};
-function tick(dt){var i;if(!RW.on||space||!PL.earth){if(U.length||jets.length||heat||level)reset();return}
-if(!hot)return;var away=Math.hypot(pl.pos.x-hot.x,pl.pos.z-hot.z);
+function tick(dt){var i;if(!RW.on||space||!PL.earth){if(U.length||jets.length||heat||level)reset();banner();return}
+if(!hot){banner();return}var away=Math.hypot(pl.pos.x-hot.x,pl.pos.z-hot.z);
 if(pend&&!sent||icpt&&!comply&&!icpt.base)last=tt;/* a launched scramble is not called off */
 if(tt-last>22)heat=Math.max(0,heat-dt*(away>4500?4:.7));if(dead&&heat>0)heat=Math.max(0,heat-dt*5);
 var l=lvl(heat);if(l<level&&heat>(level===1?0:[0,0,4,12,28][level]))l=level;/* they do not stand down the moment it goes quiet */
@@ -11964,7 +12164,7 @@ if(l>=3&&jets.length&&!hostile){hostile=true;comply=false}}
 else if(l<level&&l===0){say('The military is standing down. Airspace reopening');standDown()}level=l;
 jets.slice().forEach(function(e){if(en.indexOf(e)<0)jets.splice(jets.indexOf(e),1)});
 for(i=U.length-1;i>=0;i--){var u=U[i];if(u.type==='heli')heli(u,dt);else if(u.type==='awacs')awacs(u,dt);else ground(u,dt)}
-intercept(dt);if(pend&&pend.say&&tt>=pend.say)call();if(pend&&tt>=pend.eta&&level&&!dead)arrive_();
+intercept(dt);banner();if(pend&&pend.say&&tt>=pend.say)call();if(pend&&tt>=pend.eta&&level&&!dead)arrive_();
 if((cardT-=dt)<=0){cardT=.5;drawCard()}
 if((think-=dt)>0)return;think=2.2;if(!level||dead||away>4000)return;
 if(level>=1&&RW.ems)RW.ems.police(hot.x+(R()-.5)*80,hot.z+(R()-.5)*80);
@@ -11975,7 +12175,7 @@ var have={};for(var k2 in WANT)have[k2]=0;U.forEach(function(u){if(!u.post&&u.st
 var order=['awacs','tank','heli','avenger','radar','patriot','stryker','nasams'];for(i=0;i<order.length;i++){var k3=order[i],d=due(k3);if(d===null||tt<d||have[k3]>=wantNow(k3)||(made[k3]||0)>Math.max.apply(null,WANT[k3])||tt<(cool[k3]||0))continue;add(k3);cool[k3]=tt+9;break}}
 var up=update;update=function(dt){up(dt);if(!paused){try{tick(dt)}catch(e){swFault('military',e)}}};
 var cw=clearWorld;clearWorld=function(){cw();reset()};var re=RW.rebuild;RW.rebuild=function(){reset();return re.apply(this,arguments)};
-RW.mil={elite:function(v){eliteOn=v},stand:function(){reset()},pair:function(b){if(!hot)hot={x:b.x,z:b.z};if(!reg)reg=regionOf();rollPair(b,b.jet)},yours:function(f){var was=byMe;byMe=1;try{f()}finally{byMe=was}},notMine:notMine,post:function(type,x,z,yaw,name){var u={type:type,hp:TYPE[type].hp,max:TYPE[type].hp,rad:TYPE[type].rad,name:name||TYPE[type].name,cd:3+R()*3,n:0,t:0,state:'hold',v:0,hx:Math.sin(yaw),hz:Math.cos(yaw),lk:0,post:true,x:x,z:z};u.g=model(type,u);u.g.traverse(function(o){o.frustumCulled=false});var y=gh(x,z)+(type==='parked'?3.6:1);u.g.position.set(x,y,z);u.g.rotation.y=yaw;root.add(u.g);u.aim=V(x,y+(type==='parked'?0:4),z);U.push(u);return u},remove:gone,
+RW.mil={elite:function(v){eliteOn=v},stand:function(){reset()},pair:function(b){if(!hot)hot={x:b.x,z:b.z};if(!reg)reg=regionOf();rollPair(b,b.jet)},yours:function(f){var was=byMe;byMe=1;try{f()}finally{byMe=was}},notMine:notMine,post:function(type,x,z,yaw,name){var u={type:type,hp:TYPE[type].hp,max:TYPE[type].hp,rad:TYPE[type].rad,name:name||TYPE[type].name,cd:3+R()*3,n:0,t:0,state:'hold',v:0,hx:Math.sin(yaw),hz:Math.cos(yaw),lk:0,post:true,x:x,z:z};u.g=model(type,u);u.g.traverse(function(o){o.frustumCulled=false});var y=gh(x,z)+(type==='parked'?2.25:1);u.g.position.set(x,y,z);u.g.rotation.y=yaw;root.add(u.g);u.aim=V(x,y+(type==='parked'?0:4),z);U.push(u);return u},remove:gone,
 attack:function(at_,h,quiet){angered(h,at_,quiet)},
 baseJets:function(key){return jets.filter(function(e){return e.home===key&&e.flee===undefined}).length},
 launchFrom:function(b,watch){if(!hot)hot={x:b.x,z:b.z};if(!reg)reg=regionOf();rollPair(b,b.jet);if(level)sent+=2;if(watch&&!hostile)icpt={t:0,w:0,n:b.jet,step:0,base:b.key}},
@@ -12493,10 +12693,20 @@ function screen(k){var c=document.createElement('canvas');c.width=128;c.height=9
 if(k){x.beginPath();x.arc(64,52,30,0,TAU);x.stroke();x.beginPath();x.arc(64,52,15,0,TAU);x.stroke();x.beginPath();x.moveTo(64,14);x.lineTo(64,88);x.moveTo(26,52);x.lineTo(102,52);x.stroke();x.fillText('TSD',8,15);x.fillText('WPT 03',80,15);[[44,34],[86,40],[78,70]].forEach(function(p){x.strokeRect(p[0],p[1],5,5)})}
 else{x.fillText('FLT',8,15);x.fillText('TQ 58',8,34);x.fillText('NR 101',8,48);x.fillText('ALT',96,34);x.beginPath();x.moveTo(30,62);x.lineTo(54,62);x.lineTo(64,70);x.lineTo(74,62);x.lineTo(98,62);x.stroke();for(var i=0;i<5;i++){x.beginPath();x.moveTo(44,24+i*9);x.lineTo(84,24+i*9);x.stroke()}x.fillRect(8,80,70,5)}
 return new T.MeshBasicMaterial({map:new T.CanvasTexture(c)})}
-var MT;function mats(){if(MT)return MT;MT={body:lam(0x596150,0x191c15),dark:lam(0x3a4034,0x101209),black:lam(0x17191c,0x050506),metal:lam(0x9aa1a8,0x2c3036),tyre:lam(0x1b1d20,0x08090a),
+/* a spinning rotor is not a grey plate: faint smears of four blades, and the yellow tips draw a ring */
+function blur(){var c=document.createElement('canvas');c.width=c.height=256;var x=c.getContext('2d'),i,k;for(k=0;k<4;k++)for(i=0;i<14;i++){x.beginPath();x.moveTo(128,128);x.arc(128,128,126,k*1.5708+i*.045,k*1.5708+i*.045+.06);x.closePath();x.fillStyle='rgba(22,24,26,'+(.34*(i+1)/14).toFixed(3)+')';x.fill()}
+x.strokeStyle='rgba(30,32,34,.14)';for(i=30;i<122;i+=13){x.lineWidth=3;x.beginPath();x.arc(128,128,i,0,TAU);x.stroke()}x.strokeStyle='rgba(216,194,58,.4)';x.lineWidth=3;x.beginPath();x.arc(128,128,119,0,TAU);x.stroke();return new T.CanvasTexture(c)}
+function paint(c,e){return new T.MeshPhongMaterial({color:c,emissive:e,specular:0x2b3027,shininess:18,side:T.DoubleSide})}
+/* stencils: the lettering, the low visibility star and the tail number */
+function stencil(w,h,draw){var c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return new T.MeshLambertMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,emissive:0x050505})}
+var MT;function mats(){if(MT)return MT;var BL=blur();MT={body:paint(0x4d5444,0x14160f),dark:paint(0x333a30,0x0d0f0a),
+army:stencil(512,48,function(x,w,h){x.fillStyle='#0d0f0c';x.font='bold 36px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('UNITED STATES ARMY',w/2,h/2,w-8)}),
+star:stencil(128,64,function(x){x.strokeStyle=x.fillStyle='#0f110d';x.lineWidth=3;x.beginPath();x.arc(64,32,22,0,TAU);x.stroke();x.strokeRect(12,22,30,20);x.strokeRect(86,22,30,20);x.beginPath();for(var i=0;i<10;i++){var a=-1.5708+i*.6283,r=i%2?8:20;x[i?'lineTo':'moveTo'](64+Math.cos(a)*r,32+Math.sin(a)*r)}x.closePath();x.fill()}),
+num:stencil(128,48,function(x,w,h){x.fillStyle='#0d0f0c';x.font='bold 34px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('17-03144',w/2,h/2,w-4)}),
+slime:lam(0x7ee0a0,0x2f7a4c),black:lam(0x17191c,0x050506),metal:lam(0x9aa1a8,0x2c3036),tyre:lam(0x1b1d20,0x08090a),
 glass:new T.MeshPhongMaterial({color:0x22404e,specular:0xcfefff,shininess:140,transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false}),
 helmet:lam(0x565a48,0x10110b),suit:lam(0x5b6346,0x16180f),face:lam(0xc99a7a,0x33211a),mfd:[screen(0),screen(1)],band:lam(0xd8c23a,0x4a4010),
-disc:function(){return new T.MeshBasicMaterial({color:0x1c1f22,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false})}};return MT}
+disc:function(){return new T.MeshBasicMaterial({map:BL,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false})}};return MT}
 function mesh(g,geo,mat,x,y,z,rx,ry,rz){var m=new T.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;g.add(m);return m}
 function box(g,mat,x,y,z,w,h,d,rx,ry,rz){return mesh(g,new T.BoxGeometry(w,h,d),mat,x,y,z,rx,ry,rz)}
 function cyl(g,mat,x,y,z,r1,r2,l,seg,axis){var m=mesh(g,new T.CylinderGeometry(r1,r2,l,seg||12),mat,x,y,z);if(axis==='z')m.rotation.x=Math.PI/2;else if(axis==='x')m.rotation.z=Math.PI/2;return m}
@@ -12545,8 +12755,8 @@ box(g,M.dark,s*2.45,-.32,.6,.12,.36,.8);box(g,M.dark,s*2.45,-.52,.6,.62,.08,.9);
 [[-.2,-.66],[.2,-.66],[-.2,-.94],[.2,-.94]].forEach(function(o){var m=new T.Group();m.position.set(s*2.45+o[0],o[1],.7);cyl(m,M.dark,0,0,0,.09,.09,1.45,10,'z');cyl(m,M.black,0,0,.8,.02,.09,.16,10,'z');cyl(m,M.band,0,0,.55,.093,.093,.06,10,'z');box(m,M.black,0,0,-.55,.34,.015,.18);box(m,M.black,0,0,-.55,.015,.34,.18);g.add(m);u.msl.push(m)})});
 /* mast, hub and the radar dome on top */
 cyl(g,M.dark,0,1.35,MZ,.34,.55,.75,12);cyl(g,M.metal,0,2.1,MZ,.14,.14,1.2,10);cyl(g,M.dark,0,2.62,MZ,.42,.42,.24,14);
-cyl(g,M.metal,0,2.95,MZ,.09,.09,.5,8);var dome=mesh(g,new T.SphereGeometry(.64,18,12),M.body,0,3.3,MZ);dome.scale.set(1,.46,1);cyl(g,M.dark,0,3.29,MZ,.65,.65,.07,18);
-var rot=new T.Group();rot.position.set(0,2.66,MZ);u.blades=[];for(var i=0;i<4;i++){var h=new T.Group();h.rotation.y=i*Math.PI/2;var b=new T.Group();box(b,M.dark,.75,0,0,.9,.09,.2);box(b,M.black,3.95,0,0,5.7,.05,.53);box(b,M.black,7.02,0,-.09,.56,.045,.48,0,.3,0);box(b,M.band,6.62,.032,0,.2,.012,.53);h.add(b);rot.add(h);u.blades.push(b)}g.add(rot);u.rot=rot;
+cyl(g,M.metal,0,2.95,MZ,.09,.09,.5,8);cyl(g,M.metal,0,2.32,MZ,.26,.26,.07,14);cyl(g,M.black,0,3.45,MZ,.3,.3,.05,14);var dome=mesh(g,new T.SphereGeometry(.64,18,12),M.body,0,3.3,MZ);dome.scale.set(1,.46,1);cyl(g,M.dark,0,3.29,MZ,.65,.65,.07,18);
+var rot=new T.Group();rot.position.set(0,2.66,MZ);u.blades=[];for(var i=0;i<4;i++){var h=new T.Group();h.rotation.y=i*Math.PI/2;var b=new T.Group();box(b,M.dark,.75,0,0,.9,.09,.2);box(b,M.black,3.95,0,0,5.7,.05,.53);bar(b,M.metal,[.2,-.34,.24],[.62,-.02,.2],.05);cyl(b,M.metal,.72,0,-.24,.06,.06,.5,8,'x');box(b,M.metal,.36,0,0,.3,.2,.3);box(b,M.black,7.02,0,-.09,.56,.045,.48,0,.3,0);box(b,M.band,6.62,.032,0,.2,.012,.53);h.add(b);rot.add(h);u.blades.push(b)}g.add(rot);u.rot=rot;
 var disc=mesh(g,new T.CircleGeometry(RR+.05,48),M.disc(),0,2.69,MZ,-Math.PI/2);disc.renderOrder=3;u.disc=disc;
 /* tail: swept fin, low tail plane, scissor tail rotor on the left */
 [-.09,.09].forEach(function(x){poly(g,M.body,[[x,.3,-7.5],[x,2.5,-8.6],[x,2.5,-9.4],[x,.2,-9.0]])});
@@ -12560,6 +12770,13 @@ bar(g,M.metal,[0,.1,-7.2],[0,-1.99,-7.55],.13);cyl(g,M.tyre,0,-1.99,-7.6,.22,.22
 /* antennas, wire cutters and flare boxes */
 bar(g,M.black,[0,.9,-2.2],[0,1.6,-2.55],.045);bar(g,M.black,[0,.55,-5.4],[0,1.05,-5.6],.04);bar(g,M.metal,[0,-1.0,.2],[0,-1.45,-.1],.04);bar(g,M.metal,[0,1.95,.9],[0,2.3,1.15],.05);
 [-1,1].forEach(function(s){box(g,M.black,s*.32,.26,-5.1,.1,.34,.55)});
+/* markings */
+[-1,1].forEach(function(s){var a=s*1.6208;mesh(g,new T.PlaneGeometry(2.7,.25),M.army,s*.335,.25,-5.0,0,a);mesh(g,new T.PlaneGeometry(1.0,.5),M.star,s*.55,.2,-2.75,0,s*1.69);mesh(g,new T.PlaneGeometry(.72,.27),M.num,s*.1,1.35,-8.95,0,s*1.5708)});
+/* formation strips that glow faint green at night, air data probes on the wing tips, access hatches and grab steps */
+[-1,1].forEach(function(s){box(g,M.slime,s*.9,.35,-.6,.03,.07,.7);box(g,M.slime,s*.13,2.2,-8.9,.03,.06,.45);bar(g,M.metal,[s*2.86,-.06,.95],[s*2.86,-.06,1.75],.035);
+box(g,M.dark,s*1.17,-.55,1.7,.04,.34,.8);box(g,M.dark,s*1.17,-.55,.55,.04,.34,.6);box(g,M.black,s*.93,-.86,3.0,.1,.05,.34);box(g,M.black,s*.84,.62,.2,.06,.1,.5)});
+/* radar warning receivers and the laser warning head on the nose */
+[[-.62,-.08,6.05],[.62,-.08,6.05],[-.18,.55,-8.55],[.18,.55,-8.55]].forEach(function(p){mesh(g,new T.SphereGeometry(.09,8,6),M.black,p[0],p[1],p[2])});
 /* lights: red left, green right, white tail, red strobe */
 function lamp(c,x,y,z,s){var l=new T.Sprite(new T.SpriteMaterial({map:glow('rgba(255,255,255,1)',c),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));l.position.set(x,y,z);l.scale.setScalar(s);g.add(l);return l}
 lamp('rgba(255,40,40,.7)',2.92,-.08,.6,.55);lamp('rgba(40,255,90,.7)',-2.92,-.08,.6,.55);lamp('rgba(230,240,255,.6)',0,.35,-9.05,.45);u.strobe=[lamp('rgba(255,30,30,.85)',0,2.68,-9.0,1.5),lamp('rgba(255,30,30,.85)',0,-1.12,-1.4,1.5)];
@@ -12585,7 +12802,7 @@ var p=pl.pos,g=under(p.x,p.y,p.z),r=roofAt(p.x,p.z),top=Math.max(g.y,r===null?g.
 AP.VM=VM;cock=false;$('cp').style.display='none';document.body.classList.add('heli');show(true);snd(true);
 say('AH-64E Apache. Stick: tilt and turn. UP and DOWN: height. Let go and she holds');setTimeout(function(){if(AP.on)say('Land anywhere: hold DOWN. Sit still to rearm')},4200)}
 function leave(quiet){if(!AP.on)return;AP.on=false;window.swHeli=false;document.body.classList.remove('heli');show(false);snd(false);ren.domElement.style.filter='';if(AP.shadow){scene.remove(AP.shadow);AP.shadow=null}
-window.swShow=undefined;cam.near=2;var mine=AP.m&&AP.m.parent===bank;if(mine){buildShip(shipI)}
+wingOff();window.swShow=undefined;cam.near=2;var mine=AP.m&&AP.m.parent===bank;if(mine){buildShip(shipI)}
 if(!space&&!dead){var g=base(pl.pos.x,pl.pos.y,pl.pos.z),r=roofAt(pl.pos.x,pl.pos.z);pl.pos.y=Math.max(pl.pos.y,g.y+260,(r===null?0:r)+200);pl.pitch=0;pl.sp=150;if(pl.vel)pl.vel.set(Math.sin(pl.yaw)*150,0,Math.cos(pl.yaw)*150)}
 setView(AP.VM||0);if(!quiet)say('Back in your own ship')}
 /* ---------- flying her ---------- */
@@ -12681,8 +12898,8 @@ puff(pod,0xd8d2c8,1,5,.7,.5,0,.5,0);burst(pod,4,0xffb050,7,.2);shake=Math.max(sh
 /* Hellfire: rides your laser, or chases what you have locked */
 if(I.agm&&armed&&AP.at<=0){if(AP.agm<=0){AP.at=1;say('No Hellfires left. Land to rearm')}else{AP.at=1.3;AP.agm--;AP.n.agm++;var i=(AP.rail++)%8,side=i%2,idx=side*4+Math.floor(i/2)%4,mm=u.msl[idx];
 var at_=mm.getWorldPosition(V(0,0,0)),fx=Math.sin(AP.yaw),fz=Math.cos(AP.yaw),v=V(fx,.12,fz).normalize().multiplyScalar(110).add(vel());
-var n=bolts.length;shoot(at_,v,0xfff2d8,.55,100,'p','m',2.6);var b=tag(n,'agm');if(b){b.l=24;b.age=0;b.tg=locked()?TG:{k:'spot',p:AP.spot.clone()}}
-say(locked()?'Rifle! Hellfire is tracking':'Rifle! Hellfire riding the laser');for(var j=0;j<6;j++)puff(at_,0xe4e0d8,1.4,4+R()*3,1.3,.55,(R()-.5)*5,(R()-.3)*3,(R()-.5)*5);burst(at_,8,0xffa040,9,.25);shake=Math.max(shake,.5);whoosh(1.6,900,140,.3)}}
+var aim_=pick(),n=bolts.length;shoot(at_,v,0xfff2d8,.55,100,'p','m',2.6);var b=tag(n,'agm');if(b){b.l=24;b.age=0;b.tg=aim_.tg}
+say(aim_.label?'Rifle! Longbow tracking '+aim_.label:'Rifle! Hellfire riding the laser');for(var j=0;j<6;j++)puff(at_,0xe4e0d8,1.4,4+R()*3,1.3,.55,(R()-.5)*5,(R()-.3)*3,(R()-.5)*5);burst(at_,8,0xffa040,9,.25);shake=Math.max(shake,.5);whoosh(1.6,900,140,.3)}}
 u.msl.forEach(function(m,i){var rank=(i%4)*2+(i<4?0:1);m.visible=rank>=8-AP.agm})}
 var hm=homing;homing=function(b,dt){if(b.hel!=='agm')return hm(b,dt);var t=b.tg,p=b.m.position;b.age+=dt;burst(p,3,0xffa040,6,.3);puff(p,0xdcd8d0,1.4,3.5,1.8,.5);
 var spot=t.k==='spot';if(!spot&&!tAlive(t)){b.tg=null;return}var aim=spot?t.p:tPos(t),sp=Math.min(425,110+230*b.age),to=aim.clone().sub(p),d=to.length(),rad=spot?0:(t.k==='cap'?t.o.userData.w*.6:t.o&&t.o.rad||12);
@@ -12706,11 +12923,59 @@ var vol=(AP.view===1?.34:.46)*k*load;SN.g.gain.setTargetAtTime(vol,now,.1);SN.lg
 SN.t.frequency.setTargetAtTime(200+760*k,now,.4);SN.tg.gain.setTargetAtTime(.014*k,now,.2)}
 function thump(){if(typeof AC==='undefined'||!AC||muted)return;try{nz(.07,900,120,'lowpass',.42);tone('square',110,45,.07,.16)}catch(e){}}
 function whoosh(d,a,b,g){if(typeof AC==='undefined'||!AC||muted)return;try{nz(d,a,b,'bandpass',g)}catch(e){}}
+/* ---------- ROOK, your wingman, in a second Apache ---------- */
+var WB=null;
+function wingSay(t){say('📻 ROOK: '+t)}
+function wingGo(){wingOff();var m=model(),fx=Math.sin(AP.yaw),fz=Math.cos(AP.yaw),p=pl.pos.clone().add(V(fx*38-fz*19,3,fz*38+fx*19));m.position.copy(p);m.rotation.order='YXZ';m.userData.pilotBody.visible=true;scene.add(m);
+WB={m:m,p:p,v:V(0,0,0),yaw:AP.yaw,pit:0,roll:0,spin:1,gt:3,gn:0,at:7,t:0,gnd:false,said:{},quiet:0,n:{gun:0,agm:0}}}
+function wingOff(){if(WB){scene.remove(WB.m);WB=null}}
+function aliens(e){return!e.army&&!e.navy&&en.indexOf(e)>=0}
+function wing(dt){if(!WB){wingGo();return}var W=WB,u=W.m.userData,fx=Math.sin(AP.yaw),fz=Math.cos(AP.yaw),slot=V(pl.pos.x+fx*38-fz*19,pl.pos.y+3,pl.pos.z+fz*38+fx*19);W.t+=dt;W.m.visible=true;
+if(W.p.distanceTo(pl.pos)>600){W.p.copy(slot);W.v.set(0,0,0)}
+var under_=under(slot.x,slot.y,slot.z),floor=under_.y+GEAR,down=AP.gnd&&under_.kind!=='water';
+slot.y=down?floor:Math.max(slot.y,floor+(AP.gnd?14:Math.min(9,AP.agl*.6)));
+var want=slot.clone().sub(W.p),d=want.length(),pv=vel(),dv=pv.add(want.multiplyScalar(.55));if(dv.length()>95)dv.setLength(95);if(down)dv.y=Math.max(dv.y,-Math.max(1.2,(W.p.y-floor)*.45));
+var acc=dv.sub(W.v),al=acc.length(),mx=13*dt;if(al>mx)acc.multiplyScalar(mx/al);W.v.add(acc);var next=W.p.clone().addScaledVector(W.v,dt);
+if(wallAt(next.x,next.y-1,next.z)||wallAt(next.x+Math.sin(W.yaw)*8,next.y-1,next.z+Math.cos(W.yaw)*8)){next.copy(W.p);next.y+=16*dt;W.v.multiplyScalar(.8)}
+var g2=under(next.x,next.y,next.z).y+GEAR;if(next.y<=g2){next.y=g2;if(W.v.y<0)W.v.y=0}W.p.copy(next);
+var was=W.gnd;W.gnd=down&&W.p.y-g2<.4&&Math.hypot(W.v.x,W.v.z)<3;if(W.gnd&&!was&&!W.said.down){W.said.down=1;wingSay('Set down on your right.')}if(!W.gnd&&was){W.said.down=0;wingSay('Lifting with you.')}
+/* nose along the flight path, banked into the turns, nose low when pushing forward */
+var sp=Math.hypot(W.v.x,W.v.z),face=sp>9?Math.atan2(W.v.x,W.v.z):AP.yaw;
+var foe=null,fd=1600;if(!PEACE&&!W.gnd)en.forEach(function(e){if(!aliens(e))return;var k=e.g.position.distanceTo(W.p);if(k<fd){fd=k;foe=e}});
+if(foe&&sp<40)face=Math.atan2(foe.g.position.x-W.p.x,foe.g.position.z-W.p.z);
+var dy=wrap(face-W.yaw),yr=cl(dy*2,-1.1,1.1);W.yaw=wrap(W.yaw+yr*dt);var fwd=W.v.x*Math.sin(W.yaw)+W.v.z*Math.cos(W.yaw),af=acc.x*Math.sin(W.yaw)+acc.z*Math.cos(W.yaw);
+W.pit+=((W.gnd?0:cl(af/Math.max(dt,.01)*.02+fwd*.0017,-.25,.32))-W.pit)*Math.min(1,2.2*dt);W.roll+=((W.gnd?0:cl(-yr*sp*.012,-.6,.6))-W.roll)*Math.min(1,2.5*dt);
+W.m.position.copy(W.p);W.m.rotation.set(W.pit,W.yaw,W.roll);
+var k=AP.rpm;W.spin=(W.spin+dt*k*23)%TAU;u.rot.rotation.y=W.spin;u.tail.rotation.x=W.spin*2.04;u.blades.forEach(function(b){b.rotation.z=W.gnd?-.02:.055});u.disc.material.opacity=sm(k,.35,1)*.85;u.tdisc.material.opacity=sm(k,.35,1)*.8;u.disc.rotation.z=W.spin*.11;u.strobe[0].visible=(tt+.4)%1.15<.09;u.strobe[1].visible=(tt+.9)%1.15<.09;u.flash.scale.setScalar(.01);
+if(W.t>6&&!W.said.in){W.said.in=1;wingSay('Apache two is on your wing.')}
+if(!PEACE&&RW.mil&&RW.mil.hostile()&&!W.said.mil){W.said.mil=1;wingSay('I am not firing on our own people. I am staying on your wing.')}
+/* he only shoots at the aliens */
+W.gt-=dt;W.at-=dt;W.quiet-=dt;if(!foe)return;
+var aim=foe.g.position,off=Math.abs(wrap(Math.atan2(aim.x-W.p.x,aim.z-W.p.z)-W.yaw)),from=W.p.clone().add(V(Math.sin(W.yaw)*6,-1.3,Math.cos(W.yaw)*6));
+if(W.quiet<=0){W.quiet=14;wingSay('Engaging, bandit at '+Math.round(fd)+' meters.')}
+if(fd<900&&off<1.5&&W.gt<=0){var to=aim.clone().sub(from),tm=fd/805;if(foe.dir)to.addScaledVector(foe.dir,(foe.spd||220)*tm*.7);var v=to.normalize().multiplyScalar(805);v.x+=(R()-.5)*14;v.y+=(R()-.5)*14;v.z+=(R()-.5)*14;var n=bolts.length;shoot(from.clone(),v,0xffc25a,.32,8,'p','g',7);var b=tag(n,'gun');if(b){b.l=1.8;b.wing=true}W.n.gun++;u.flash.scale.setScalar(2.4);if(++W.gn>=7){W.gn=0;W.gt=2.2+R()}else W.gt=.1}
+if(fd>300&&W.at<=0&&off<1){W.at=9+R()*4;var n2=bolts.length;shoot(from.clone(),V(Math.sin(W.yaw),.15,Math.cos(W.yaw)).normalize().multiplyScalar(120),0xfff2d8,.55,100,'p','m',2.6);var h=tag(n2,'agm');if(h){h.l=18;h.age=0;h.wing=true;h.tg={k:'en',o:foe};W.n.agm++;wingSay('Rifle!')}}}
+/* ---------- Longbow radar: everything around you, boxed and ranged ---------- */
+var CT=[],ctT=0,NAME={tank:'TANK',avenger:'AVENGER',stryker:'SHORAD',nasams:'NASAMS',radar:'RADAR',patriot:'PATRIOT',heli:'HELO',awacs:'AWACS',parked:'PARKED'};
+function scan(){var out=[],P=pl.pos,mh=!!(RW.mil&&RW.mil.hostile()),nh=!!window.swNavyHostile;
+function add(k,o,p,label,bad,len){var d=p.distanceTo(P);if(d<5000)out.push({k:k,o:o,p:p,label:label,bad:bad,d:d})}
+en.forEach(function(e){add('en',e,e.g.position,e.army||e.navy?'JET':'BANDIT',e.army?mh:e.navy?nh:true)});
+if(RW.mil)RW.mil.units.forEach(function(u){if(u.state!=='wreck'&&u.state!=='fall')add('mil',u,u.aim,NAME[u.type]||u.type.toUpperCase(),mh)});
+if(typeof CV!=='undefined'&&CV&&CV.ships)CV.ships.forEach(function(o){if(o.hp>0)add('ship',o,o.g.position,'SHIP',nh)});
+out.sort(function(a,b){return(b.bad-a.bad)||a.d-b.d});return out.slice(0,8)}
+/* a Hellfire for each: with one already on the way to your lock, the next one takes the next target near your sight */
+function claimed(o){return bolts.some(function(b){return b.hel==='agm'&&b.l>0&&b.tg&&b.tg.o===o})}
+function pick(){var lk=locked();if(lk&&!claimed(TG.o))return{tg:TG,label:'your lock'};
+var best=null,ba=lk?.8:.22,eye=cam.position;scan().forEach(function(c){if(!c.bad||c.k==='ship'||claimed(c.o))return;var v=c.p.clone().sub(eye).normalize(),a=Math.acos(cl(v.dot(AP.sight),-1,1));if(a<ba){ba=a;best=c}});
+if(best)return{tg:{k:best.k,o:best.o},label:best.label};if(lk)return{tg:TG,label:'your lock'};return{tg:{k:'spot',p:AP.spot.clone()},label:''}}
+function radar(x,W,Hh,col){if(tt>ctT||CT.length===0){ctT=tt+.3;CT=scan()}x.font='bold 9px monospace';x.textAlign='center';x.lineWidth=1.2;
+CT.forEach(function(c){var s=c.p.clone().project(cam);if(s.z>=1)return;var a=(s.x*.5+.5)*W,b=(-s.y*.5+.5)*Hh;if(a<8||a>W-8||b<60||b>Hh-8)return;var z=cl(900/Math.max(40,c.d),6,13),q=c.bad?'#ff5a48':col;x.strokeStyle=x.fillStyle=q;x.strokeRect(a-z,b-z,z*2,z*2);if(claimed(c.o)){x.beginPath();x.moveTo(a,b-z-5);x.lineTo(a+z+5,b);x.lineTo(a,b+z+5);x.lineTo(a-z-5,b);x.closePath();x.stroke()}
+x.fillText(c.label+' '+(c.d>1000?(c.d/1000).toFixed(1)+'K':Math.round(c.d)),a,b+z+10)});x.strokeStyle=x.fillStyle=col;x.lineWidth=1.6;x.font='bold 12px monospace'}
 /* ---------- what you see moving ---------- */
 var spin=0,tspin=0;
 function animate(dt){var u=AP.m.userData,k=AP.rpm;spin=(spin+dt*k*23)%TAU;tspin=(tspin+dt*k*47)%TAU;u.rot.rotation.y=spin;u.tail.rotation.x=tspin;
 var cone=AP.gnd?-.035*(1-k*.6):.055+Math.max(0,AP.w)*.003;u.blades.forEach(function(b){b.rotation.z=cone});
-u.disc.material.opacity=sm(k,.35,1)*.17;u.tdisc.material.opacity=sm(k,.35,1)*.2;
+u.disc.material.opacity=sm(k,.35,1)*.85;u.tdisc.material.opacity=sm(k,.35,1)*.8;u.disc.rotation.z=spin*.11;u.tdisc.rotation.x=tspin*.13;
 var on=(tt%1.15)<.09;u.strobe[0].visible=on;u.strobe[1].visible=(tt+.55)%1.15<.09;
 var rel=wrap(AP.sightYaw-AP.yaw);u.tads.rotation.y=cl(rel,-2,2);u.pnvs.rotation.y=cl(rel,-1.57,1.57);u.gunner.rotation.y=cl(rel*.8,-1.2,1.2);u.pilot.rotation.y=cl(rel,-1.6,1.6);u.pilotBody.visible=AP.view!==1;
 /* downwash: dust, spray and snow boil up under the disc */
@@ -12753,6 +13018,7 @@ var lx=land?Math.max(176,W*.26):Math.max(104,W*.27),rx=W-lx,my=Hh*.4,kt=Math.rou
 txt('TQ '+tq+'%',lx,my-28);x.strokeRect(lx-24,my-13,48,24);txt(kt+' KT',lx,my+3);
 var ft=Math.round(AP.agl*M_FT),vs=Math.round(AP.w*196.85/10)*10;x.strokeRect(rx-30,my-13,60,24);txt(ft+' FT',rx,my+3);txt((vs>0?'+':'')+vs,rx,my+28);
 var bx=rx+38>W-6?W-8:rx+38;line(bx,my-44,bx,my+44);for(var i=-2;i<=2;i++)line(bx-3,my+i*22,bx,my+i*22);var vy=my-cl(AP.w/12.7,-1,1)*44;line(bx-7,vy-4,bx,vy);line(bx-7,vy+4,bx,vy);
+radar(x,W,Hh,col);
 /* where the gun will hit */
 if(AP.gun>0&&AP.aimPt){var s=AP.aimPt.clone().project(cam);if(s.z<1){var gx2=(s.x*.5+.5)*W,gy2=(-s.y*.5+.5)*Hh;if(gx2>0&&gx2<W&&gy2>0&&gy2<Hh){x.strokeStyle=AP.lim?'#ffb040':locked()?'#ff5050':col;x.beginPath();x.arc(gx2,gy2,9,0,TAU);x.stroke();line(gx2-17,gy2,gx2-9,gy2);line(gx2+9,gy2,gx2+17,gy2);line(gx2,gy2-17,gx2,gy2-9);line(gx2,gy2+9,gx2,gy2+17);x.fillRect(gx2-1,gy2-1,2,2);x.strokeStyle=col}}}
 if(AP.view===1){line(W/2-12,Hh/2,W/2-4,Hh/2);line(W/2+4,Hh/2,W/2+12,Hh/2);line(W/2,Hh/2-8,W/2,Hh/2-3)}
@@ -12764,7 +13030,7 @@ if(AP.lim&&AP.k.gun)st_='GUN LIMIT';if(st_)txt(st_,W/2,by+16)}
 /* ---------- the controls ---------- */
 var pad=document.createElement('div');pad.id='apPad';document.body.appendChild(pad);
 var css=document.createElement('style');css.textContent='#apHud{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none}#apPad{display:none}#apPad button{position:fixed;z-index:5;margin:0;padding:0;min-height:0;border-radius:12px;border:1px solid rgba(125,255,170,.55);background:rgba(6,22,14,.42);color:#dfffe9;font:800 11px/13px system-ui,sans-serif;white-space:pre-line;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#apPad button.dn{background:rgba(60,200,120,.55)}'+
-'body.heli #btns:not(.open):not(.edit) button:not([data-k=menu]){display:none!important}body.heli #thr,body.heli #blv,body.heli #gearBtn,body.heli #lhud{display:none!important}body.home #apPad,body.home #apHud{display:none!important}';
+'body.heli #swEye{top:36%!important}body.heli #btns:not(.open):not(.edit) button:not([data-k=menu]){display:none!important}body.heli #thr,body.heli #blv,body.heli #gearBtn,body.heli #lhud{display:none!important}body.home #apPad,body.home #apHud{display:none!important}';
 document.head.appendChild(css);
 var BT={};function button(id,label,tap){var b=document.createElement('button');b.type='button';b.textContent=label;pad.appendChild(b);BT[id]=b;
 b.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();b.classList.add('dn');if(tap)tap();else AP.k[id]=1;try{b.setPointerCapture(e.pointerId)}catch(x){}});
@@ -12791,7 +13057,7 @@ if(!AP.on){upd(dt);return}
 if(paused){upd(dt);ui();return}
 if(dead){AP.died=true;upd(dt);show(false);snd(false);return}
 if(AP.died||space||warp||hangar||!AP.m||AP.m.parent!==bank){var died=AP.died;leave(true);if(died)say('Apache lost. Tap APACHE in the menu to fly another');else say('Apache stowed. Back in your ship');upd(dt);return}
-if(EN||J||cine||DOCK||CMDS||AS.on){AP.away=true;show(false);ren.domElement.style.filter='';if(AP.shadow)AP.shadow.visible=false;upd(dt);return}
+if(EN||J||cine||DOCK||CMDS||AS.on){AP.away=true;show(false);if(WB)WB.m.visible=false;ren.domElement.style.filter='';if(AP.shadow)AP.shadow.visible=false;upd(dt);return}
 if(AP.away){AP.away=false;show(true);AP.yaw=pl.yaw;AP.u=AP.uc=AP.v=AP.w=0;AP.gnd=false;AP.co=null;var g=base(pl.pos.x,pl.pos.y,pl.pos.z),r=roofAt(pl.pos.x,pl.pos.z);pl.pos.y=Math.min(pl.pos.y,Math.max(g.y+120,(r===null?0:r)+40));AP.hold=pl.pos.y-g.y-GEAR}
 var I=inputs();AP.m.visible=true;
 var was={x:st.x,y:st.y,f:btn.fire,m:btn.msl,b:btn.boost,k:{}};['Space','KeyF','ShiftLeft','ShiftRight','KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyL'].forEach(function(n){was.k[n]=keys[n];keys[n]=0});
@@ -12809,7 +13075,7 @@ if(pl.pos.distanceTo(pre)>60){p0.x+=pl.pos.x-pre.x;p0.y+=pl.pos.y-pre.y;p0.z+=pl
 if(dead||EN||J||space){return}
 fly(dt,I);pl.yaw=AP.yaw;pl.pitch=AP.pit;pl.fwd=V(Math.sin(AP.yaw)*Math.cos(AP.pit),-Math.sin(AP.pit),Math.cos(AP.yaw)*Math.cos(AP.pit));
 if(pl.vel)pl.vel.copy(vel());
-place();camera(dt);weapons(dt,I);animate(dt);place();
+place();camera(dt);weapons(dt,I);animate(dt);place();wing(dt);
 var mz=mzl(),gd=gunAim(mz),dist=Math.max(20,AP.spot.distanceTo(mz)),tm=dist/805;AP.aimPt=mz.clone().addScaledVector(gd,dist);AP.aimPt.y-=4.9*tm*tm;
 ui();hud();sndTick()};
 /* your wingmen hold back while you are in the helicopter */
@@ -12820,7 +13086,7 @@ if(uw)updWing=function(dt){if(AP.on){WG.forEach(function(w){w.g.visible=false;w.
 var mb=document.createElement('button');mb.dataset.k='heli';mb.textContent='🚁 APACHE';mb.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();if(BB.classList.contains('edit'))return;BB.classList.remove('open');AP.on?leave():enter()});
 BB.insertBefore(mb,BB.querySelector('[data-k=move]'));
 var ab=RW.aptButtons;RW.aptButtons=function(add){add(AP.on?'🚁 Leave the Apache':'🚁 Fly the AH-64 Apache',function(){AP.on?leave():enter()});if(ab)ab(add)};
-RW.heli={S:AP,enter:enter,leave:leave,flares:flares,under:under,roofAt:roofAt,wallAt:wallAt,buttons:BT};
+RW.heli={S:AP,wing:function(){return WB},contacts:scan,enter:enter,leave:leave,flares:flares,under:under,roofAt:roofAt,wallAt:wallAt,buttons:BT};
 })();
 
 
