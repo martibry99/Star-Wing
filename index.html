@@ -81,6 +81,9 @@ P.removeItem=function(k){if(mine(this,k)){if(PROF.lock)return;k=key(k,PROF.cur)}
 
 /* some phone apps enlarge all web text: measure it and undo it */
 (function(){function fit(){try{var p=document.createElement('span');p.style.cssText='position:absolute;visibility:hidden;white-space:pre;font:100px monospace';p.textContent='MMMMMMMMMM';document.body.appendChild(p);var x=document.createElement('canvas').getContext('2d');x.font='100px monospace';var k=p.offsetWidth/x.measureText(p.textContent).width;p.remove();document.documentElement.style.setProperty('--tz',k>1.05&&k<2.5?(1/k).toFixed(3):'1')}catch(e){}}fit();addEventListener('resize',fit);addEventListener('load',fit)})();
+/* every group of repeated shapes gets its colour list when it is made. Without this, a group with colours and one without that share a paint job
+   make three.js r128 look for a list that is not there, and the picture stops drawing */
+(function(){var IM=THREE.InstancedMesh;function F(g,m,n){var o=new IM(g,m,n),a=new Float32Array(n*3);a.fill(1);o.instanceColor=new THREE.InstancedBufferAttribute(a,3);return o}F.prototype=IM.prototype;THREE.InstancedMesh=F})();
 var LOW=/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)||innerWidth<700,RAD=LOW?2:3,T=THREE,R=Math.random,$=function(i){return document.getElementById(i)},V=function(x,y,z){return new T.Vector3(x,y,z)};
 var ren=new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});ren.setPixelRatio(Math.min(devicePixelRatio,LOW?1.5:2));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
 var scene=new T.Scene(),cam=new T.PerspectiveCamera(70,innerWidth/innerHeight,1,4500);
