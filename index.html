@@ -12008,6 +12008,7 @@ function jetsLeft(p){var st=state(p),b=built[p.key];if(!b)return 0;return b.list
 function desc(p){var f=frame(p),r=f.r,m=info(p);return{key:p.key,name:m.name,jet:m.jet,run:r,x:p.x,z:p.z,elite:m.secret}}
 function canFly(p){var sec=info(p).secret;return state(p).holes<(sec?5:2)&&jetsLeft(p)>=2&&RW.mil.baseJets(p.key)<(sec?(LOW?3:4):2)}
 /* ---- Area 51: built from its real position when the map has nothing there ---- */
+function onEarth(){return !!(RW.on&&RW.A&&!space&&PL&&PL.earth)}
 function world(lat,lon){var s=Math.sin(lat*Math.PI/180);return[gx((lon+180)/360),gz(.5-Math.log((1+s)/(1-s))/(4*Math.PI))]}
 function merc_(lat,lon){var s=Math.sin(lat*Math.PI/180);return[(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]}
 /* a point so far along the runway (from its south end) and so far to the west of it */
@@ -12016,9 +12017,9 @@ function synth(){var at=function(s,w){var q=ll(s,w);return world(q[0],q[1])},pat
 var a=at(0,0),b=at(3700,0),run={ax:a[0],az:a[1],bx:b[0],bz:b[1],len:Math.hypot(b[0]-a[0],b[1]-a[1]),ref:'14/32',w:60};
 var taxi=[path([[120,0],[120,210],[500,210],[900,210],[1300,210],[1700,210]]),path([[900,210],[900,0]]),path([[1700,210],[1700,0]])],apron=[path([[350,225],[1250,225],[1250,430],[350,430],[350,225]])];
 return{runs:[run],taxi:taxi,apron:apron,name:'Homey Airport',code:'KXTA',x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,sig:'a51',key:'37.24,-115.81'}}
-var asm=apAssemble;apAssemble=function(){var out=asm(),q=world(A51.lat,A51.lon);if(Math.hypot(pl.pos.x-q[0],pl.pos.z-q[1])<30000){var real=out.some(function(p){return Math.hypot(p.x-q[0],p.z-q[1])<6000&&p.runs[0].len>1500});if(!real){out=out.filter(function(p){return Math.hypot(p.x-q[0],p.z-q[1])>2500});out.push(synth())}}return out};
+var asm=apAssemble;apAssemble=function(){var out=asm();if(!RW.A)return out;var q=world(A51.lat,A51.lon);if(Math.hypot(pl.pos.x-q[0],pl.pos.z-q[1])<30000){var real=out.some(function(p){return Math.hypot(p.x-q[0],p.z-q[1])<6000&&p.runs[0].len>1500});if(!real){out=out.filter(function(p){return Math.hypot(p.x-q[0],p.z-q[1])>2500});out.push(synth())}}return out};
 var aChk=0;
-function a51Near(dt){if((aChk-=dt)>0)return;aChk=1.5;if(!RW.on||space||!PL.earth)return;var q=world(A51.lat,A51.lon),d=Math.hypot(pl.pos.x-q[0],pl.pos.z-q[1]);if(d<28000&&!apList.some(function(p){return info(p)&&p.mil.secret}))apDirty=true}
+function a51Near(dt){if((aChk-=dt)>0)return;aChk=1.5;if(!onEarth())return;var q=world(A51.lat,A51.lon),d=Math.hypot(pl.pos.x-q[0],pl.pos.z-q[1]);if(d<28000&&!apList.some(function(p){return info(p)&&p.mil.secret}))apDirty=true}
 /* missile crews and fighters posted all round the field */
 var RING=[['radar',.5,-520],['patriot',.42,-560],['patriot',.58,-560],['nasams',-.08,150],['nasams',1.08,150],['nasams',.5,-900],['avenger',.3,-260],['avenger',.7,-260],['avenger',-.12,-200],['avenger',1.12,-200],['stryker',.12,520],['stryker',.5,620],['stryker',.88,520],['tank',.16,330],['tank',.28,330]];
 function ring(b,st,f,have){b.ring=b.ring||[];RING.forEach(function(q,i){if(st.dead['r'+i])return;var u=b.ring[i];if(u&&have.indexOf(u)<0)u=b.ring[i]=null;if(!u){var at_=f.at(f.r.len*q[1],q[2]);u=b.ring[i]=RW.mil.post(q[0],at_[0],at_[1],Math.atan2(f.fx,f.fz)*(q[2]<0?-1:1));u.hp=u.max=u.max*2;u.elite=true;u.onDead=function(){st.dead['r'+i]=1;st.attacked=true}}})}
@@ -12033,7 +12034,7 @@ if(st.hot&&!PEACE&&!RW.mil.comply()){RW.mil.elite(true);if(RW.mil.heat()<20)RW.m
 return true}
 /* shot down inside the wire: you come round outside it, and they stand down */
 var died=false;
-function a51Dead(){var q=world(A51.lat,A51.lon);if(dead){if(!died&&(RW.mil.level()>0||RW.mil.hostile())&&Math.hypot(pl.pos.x-q[0],pl.pos.z-q[1])<17000)died=true}else if(died){died=false;RW.mil.stand();for(var k in S){S[k].in=0;S[k].hot=false;S[k].alarm=false;S[k].attacked=false}var o=world(A51.lat-.17,A51.lon);pl.pos.set(o[0],H(o[0],o[1])+600,o[1]);pl.yaw=0;pl.pitch=0;pl.vel=null;say('You came round outside the wire')}}
+function a51Dead(){if(!onEarth()){died=false;return}var q=world(A51.lat,A51.lon);if(dead){if(!died&&(RW.mil.level()>0||RW.mil.hostile())&&Math.hypot(pl.pos.x-q[0],pl.pos.z-q[1])<17000)died=true}else if(died){died=false;RW.mil.stand();for(var k in S){S[k].in=0;S[k].hot=false;S[k].alarm=false;S[k].attacked=false}var o=world(A51.lat-.17,A51.lon);pl.pos.set(o[0],H(o[0],o[1])+600,o[1]);pl.yaw=0;pl.pitch=0;pl.vel=null;say('You came round outside the wire')}}
 /* ---- Hangar 18 and what is inside it ---- */
 function saucer(){var g=new T.Group(),hull=new T.MeshLambertMaterial({color:0xb9c4cf,emissive:0x18222c}),dome=new T.MeshLambertMaterial({color:0x3fffd0,emissive:0x1a8a6c,transparent:true,opacity:.85}),
 pts=[[.01,-1.8],[3.5,-1.7],[6,-1],[12,-.25],[13,0],[12,.3],[6,1.2],[4,1.5],[.01,1.6]].map(function(q){return new T.Vector2(q[0],q[1])});
@@ -12057,7 +12058,7 @@ if(!flying&&stolen){var was='0';try{was=localStorage.getItem('swUFO')}catch(e){}
 var show=false,b=p&&info(p)&&p.mil.secret&&built[p.key];
 if(b&&b.h18){var h=b.h18,d=Math.hypot(pl.pos.x-h.x-h.fx*25,pl.pos.z-h.z-h.fz*25),low=pl.pos.y-h.y<120;if(b.tag)b.tag.visible=d>170&&d<2500;if(b.saucer){b.saucer.visible=!flying;b.saucer.rotation.y+=dt*.6}
 if(d<350&&low)latch=tt+5;show=!flying&&!dead&&tt<latch;if(!flying&&d<1400&&!show&&tt-hinted>25){hinted=tt;say('Something is glowing in Hangar 18. Fly low past it to grab it')}}
-window.swUFO=flying&&!!stolen;
+
 var live=!paused&&!document.body.classList.contains('home');take.style.display=show&&live?'block':'none';mine.style.display=flying&&live&&!dead?'block':'none'}
 /* the saucer's own weapons are yours, and they tear up the ground too */
 var ht=hitT;hitT=function(t,dmg){RW.mil.yours(function(){ht(t,dmg)})};
@@ -12065,7 +12066,7 @@ function ground(p,r){if(RW.on&&!space&&p.y-gh(p.x,p.z)<r)RW.blast(p.x,p.z,r,fals
 var im=implode;implode=function(w){im(w);if(w.own==='p')ground(w.g.position,w.big?220:70)};
 var lT=0,uw=updWpn;updWpn=function(dt){uw(dt);if((lT-=dt)>0)return;WPN.forEach(function(w){if(w.k!=='lance'||w.own!=='p'||w.t<w.warn)return;lT=.25;var from=lanceFrom(w),dir=w.c?cfwd(w.c):pl.fwd,q=from.clone();for(var s=30;s<w.len;s+=30){q.copy(from).addScaledVector(dir,s);if(q.y<=gh(q.x,q.z)+4){RW.blast(q.x,q.z,30,false);burst(q,14,0x40ffb0,120,.6);break}}})};
 /* no woods on the airfield */
-var fs=flSpot;flSpot=function(v,mx,my){var q=world(A51.lat,A51.lon);if(Math.hypot(gx(mx)-q[0],gz(my)-q[1])<2600)return null;return fs(v,mx,my)};
+var fs=flSpot;flSpot=function(v,mx,my){if(!RW.A)return fs(v,mx,my);var q=world(A51.lat,A51.lon);if(Math.hypot(gx(mx)-q[0],gz(my)-q[1])<2600)return null;return fs(v,mx,my)};
 /* ---- the radio ---- */
 var btn=document.createElement('button');btn.id='swIdent';btn.type='button';btn.className='nohud';btn.style.cssText='position:fixed;left:8px;top:45%;z-index:5;display:none;padding:9px 12px;border-radius:12px;border:1px solid #ffd25a;background:rgba(30,22,4,.8);color:#ffe9b0;font:bold 12px system-ui,sans-serif';btn.textContent='📻 IDENTIFY';document.body.appendChild(btn);
 ['pointerdown','pointerup','touchstart','touchend','mousedown','click'].forEach(function(ev){btn.addEventListener(ev,function(e){e.stopPropagation();if(ev==='pointerdown')identify()})});
@@ -12084,7 +12085,7 @@ if(!st.in){st.in=1;st.t=0;say('📻 '+m.name+' tower: "Unidentified aircraft, yo
 st.t+=dt;if(st.in===1&&(st.t>20||d<3000&&st.t>7)){st.in=2;say('📻 '+m.name+' tower: "Turn away now or you will be intercepted."')}
 if(st.in===2&&(st.t>34||d<1500&&st.t>14)){st.in=3;if(canFly(p)){say('🚨 '+m.name+' is scrambling its alert fighters');RW.mil.launchFrom(desc(p),true)}else say('📻 "Unidentified aircraft, leave this airspace immediately."')}
 return true}
-function tick(dt){a51Near(dt);a51Dead();if(!RW.on||space){for(var k in built)drop(k);btn.style.display='none';take.style.display='none';if(flying&&!stolen)flying=false;mine.style.display=flying&&!dead&&!paused?'block':'none';cur=null;return}
+function tick(dt){window.swUFO=flying&&!!stolen;a51Near(dt);a51Dead();if(!RW.on||space){for(var k in built)drop(k);btn.style.display='none';take.style.display='none';if(flying&&!stolen)flying=false;mine.style.display=flying&&!dead&&!paused?'block':'none';cur=null;return}
 /* once you are well away a base forgets the last visit (an attack it does not forget) */
 apList.forEach(function(p){var st=S[p.key];if(!st||!(st.in||st.cleared||st.alarm)||dist(p)<=(info(p).secret?17500:9500))return;if(RW.mil.baseWatch()===p.key||RW.mil.baseJets(p.key)&&!wanted_(st)){RW.mil.recall();say('📻 "You are clear of '+info(p).name+'. Returning to base."')}st.in=0;st.t=0;st.sec=0;st.cleared=false;st.alarm=false;if(info(p).secret){st.hot=false;RW.mil.elite(false)}});
 var near=null,nd=1e9;apList.forEach(function(p){if(!info(p)||!p.g)return;var b=built[p.key];if(b&&b.p!==p){drop(p.key);b=null}if(!b)b=build(p);var d=dist(p);if(d<nd){nd=d;near=p}});
@@ -12099,7 +12100,8 @@ var bl=RW.blast;RW.blast=function(x,z,r,loud){var n=bl(x,z,r,loud);if(RW.mil.not
 if(r===10&&d<25){st.pock=(st.pock||0)+1;if(st.pock%8===0){st.holes++;if(st.holes===2)say(m.name+' runway is cratered. Nothing can take off from it')}}
 if(r>=14&&d<r*.6+20){var was=st.holes;st.holes+=r>150?9:1;if(was<2&&st.holes>=2)say(m.name+' runway is cratered. Nothing can take off from it')}RW.mil.attack({x:x,z:z},9)});return n};
 var re=RW.rebuild;RW.rebuild=function(){for(var k in built)drop(k);S={};return re.apply(this,arguments)};
-var up=update;update=function(dt){up(dt);if(!paused)tick(dt)};
+/* a fault in the base code must never stop the game */
+var up=update;update=function(dt){up(dt);if(!paused){try{tick(dt)}catch(e){if(!tick.bad){tick.bad=1;console.error('bases:',e&&e.stack||e)}RW.err='bases: '+e.message}}};
 /* quick trips: you arrive a few miles out, so the approach happens the way it would */
 var ab=RW.aptButtons;RW.aptButtons=function(add){if(ab)ab(add);[['Area 51',37.16,-115.811,1],['Nellis AFB',36.236,-115.034],['Hill AFB',41.124,-111.973],['Andrews (DC)',38.811,-76.867]].forEach(function(q){add((q[3]?'🛸':'🪖')+' Fly to '+q[0],function(){RW.go(q[1]-(q[3]?.095:.082),q[2],'Near '+q[0])})})};
 RW.bases={take:takeIt,back:backHome,flying:function(){return flying},a51:function(){return A51},launch:function(at_){var best=null,bd=14000;apList.forEach(function(p){if(!info(p)||!p.g||!canFly(p))return;var d=Math.hypot(p.x-at_.x,p.z-at_.z);if(d<bd){bd=d;best=p}});return best&&desc(best)},
